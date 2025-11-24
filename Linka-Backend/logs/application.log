@@ -15757,3 +15757,1092 @@ Identify and stop the process that's listening on port 8082 or configure this ap
 2025-11-24 08:21:12 [Thread-5] WARN  o.s.b.f.s.DisposableBeanAdapter - Invocation of destroy method failed on bean with name 'inMemoryDatabaseShutdownExecutor': org.h2.jdbc.JdbcSQLNonTransientConnectionException: Database is already closed (to disable automatic closing at VM shutdown, add ";DB_CLOSE_ON_EXIT=FALSE" to the db URL) [90121-232]
 2025-11-24 08:21:12 [Thread-5] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
 2025-11-24 08:21:12 [Thread-5] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2025-11-24 08:21:28 [restartedMain] INFO  c.linka.backend.BackendApplication - Starting BackendApplication using Java 21.0.8 with PID 11204 (C:\Users\Hp\Desktop\Linka-New\Linka-Backend\target\classes started by Hp in C:\Users\Hp\Desktop\Linka-New\Linka-Backend)
+2025-11-24 08:21:28 [restartedMain] DEBUG c.linka.backend.BackendApplication - Running with Spring Boot v3.5.7, Spring v6.2.12
+2025-11-24 08:21:28 [restartedMain] INFO  c.linka.backend.BackendApplication - The following 1 profile is active: "dev"
+2025-11-24 08:21:35 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-11-24 08:21:35 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-11-24 08:21:35 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 105 ms. Found 3 JPA repository interfaces.
+2025-11-24 08:21:35 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-11-24 08:21:35 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2025-11-24 08:21:35 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.linka.backend.repository.CategoryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-11-24 08:21:35 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.linka.backend.repository.ListingRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-11-24 08:21:35 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.linka.backend.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-11-24 08:21:35 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 54 ms. Found 0 Redis repository interfaces.
+2025-11-24 08:21:36 [restartedMain] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8082 (http)
+2025-11-24 08:21:36 [restartedMain] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-11-24 08:21:36 [restartedMain] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.48]
+2025-11-24 08:21:36 [restartedMain] INFO  o.a.c.c.C.[Tomcat-1].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-11-24 08:21:36 [restartedMain] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 7878 ms
+2025-11-24 08:21:36 [restartedMain] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-11-24 08:21:36 [restartedMain] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-11-24 08:21:36 [restartedMain] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-11-24 08:21:36 [restartedMain] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-3 - Starting...
+2025-11-24 08:21:36 [restartedMain] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-3 - Added connection conn14: url=jdbc:h2:mem:testdb user=SA
+2025-11-24 08:21:36 [restartedMain] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-3 - Start completed.
+2025-11-24 08:21:36 [restartedMain] WARN  org.hibernate.orm.deprecation - HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-11-24 08:21:36 [restartedMain] INFO  o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-3)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2025-11-24 08:21:37 [restartedMain] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    drop table if exists categories cascade 
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    drop table if exists listing_attributes cascade 
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    drop table if exists listing_images cascade 
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    drop table if exists listings cascade 
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    drop table if exists reviews cascade 
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    drop table if exists transactions cascade 
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    drop table if exists users cascade 
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    create table categories (
+        is_active boolean not null,
+        is_featured boolean not null,
+        item_count integer not null,
+        sort_order integer not null,
+        created_at timestamp(6) not null,
+        id bigint generated by default as identity,
+        parent_category_id bigint,
+        updated_at timestamp(6) not null,
+        meta_title varchar(60),
+        name varchar(100) not null unique,
+        meta_description varchar(160),
+        description TEXT,
+        color_code varchar(255),
+        emoji_symbol varchar(255),
+        gradient_class varchar(255),
+        icon_name varchar(255),
+        seo_keywords varchar(255),
+        slug varchar(255) not null unique,
+        primary key (id)
+    )
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    create table listing_attributes (
+        display_order integer not null,
+        is_searchable boolean not null,
+        id bigint generated by default as identity,
+        listing_id bigint not null,
+        attribute_name varchar(100) not null,
+        attribute_value varchar(500) not null,
+        attribute_type enum ('BOOLEAN','COLOR','DATE','DIMENSION','MULTISELECT','NUMBER','SELECT','SIZE','TEXT','WEIGHT'),
+        primary key (id)
+    )
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    create table listing_images (
+        listing_id bigint not null,
+        image_url varchar(255)
+    )
+2025-11-24 08:21:37 [restartedMain] DEBUG org.hibernate.SQL - 
+    create table listings (
+        allow_offers boolean not null,
+        auto_approve_offers boolean not null,
+        contact_count integer not null,
+        favorite_count integer not null,
+        featured_image_index integer not null,
+        is_featured boolean not null,
+        is_negotiable boolean not null,
+        is_premium boolean not null,
+        latitude numeric(10,8),
+        longitude numeric(11,8),
+        min_order_quantity integer,
+        minimum_offer numeric(15,2),
+        original_price numeric(15,2),
+        price numeric(15,2) not null,
+        quantity_available integer,
+        view_count integer not null,
+        weight_kg numeric(8,3),
+        archived_at timestamp(6),
+        category_id bigint not null,
+        created_at timestamp(6) not null,
+        expires_at timestamp(6),
+        featured_until timestamp(6),
+        id bigint generated by default as identity,
+        premium_until timestamp(6),
+        published_at timestamp(6),
+        seller_id bigint not null,
+        updated_at timestamp(6) not null,
+        seo_title varchar(60),
+        seo_description varchar(160),
+        title varchar(200) not null,
+        description TEXT,
+        barcode varchar(255),
+        brand varchar(255),
+        city varchar(255),
+        color varchar(255),
+        dimensions varchar(255),
+        district varchar(255),
+        location varchar(255),
+        main_image varchar(255),
+        material varchar(255),
+        model varchar(255),
+        size varchar(255),
+        sku varchar(255),
+        tags varchar(255),
+        condition_type enum ('FAIR','GOOD','LIKE_NEW','NEW','POOR','REFURBISHED') not null,
+        listing_type enum ('BUY','EVENT','JOB','RENT','SELL','SERVICE') not null,
+        status enum ('ACTIVE','ARCHIVED','DELETED','DRAFT','EXPIRED','PAUSED','PENDING_APPROVAL','REJECTED','SOLD') not null,
+        primary key (id)
+    )
+2025-11-24 08:21:38 [restartedMain] DEBUG org.hibernate.SQL - 
+    create table reviews (
+        helpful_count integer not null,
+        is_featured boolean not null,
+        is_public boolean not null,
+        is_verified_purchase boolean not null,
+        not_helpful_count integer not null,
+        rating integer not null check ((rating>=1) and (rating<=5)),
+        admin_response_date timestamp(6),
+        created_at timestamp(6) not null,
+        id bigint generated by default as identity,
+        listing_id bigint not null,
+        reviewee_id bigint,
+        reviewer_id bigint not null,
+        transaction_id bigint,
+        updated_at timestamp(6) not null,
+        comment TEXT,
+        admin_response varchar(255),
+        cons varchar(255),
+        pros varchar(255),
+        primary key (id)
+    )
+2025-11-24 08:21:38 [restartedMain] DEBUG org.hibernate.SQL - 
+    create table transactions (
+        amount numeric(15,2) not null,
+        delivery_fee numeric(15,2),
+        platform_fee numeric(15,2),
+        quantity integer not null,
+        refund_amount numeric(15,2),
+        total_amount numeric(15,2),
+        transaction_fee numeric(15,2),
+        actual_delivery_date timestamp(6),
+        buyer_id bigint not null,
+        cancellation_date timestamp(6),
+        completed_at timestamp(6),
+        created_at timestamp(6) not null,
+        dispute_date timestamp(6),
+        estimated_delivery_date timestamp(6),
+        id bigint generated by default as identity,
+        listing_id bigint not null,
+        refund_date timestamp(6),
+        seller_id bigint not null,
+        updated_at timestamp(6) not null,
+        admin_notes varchar(255),
+        cancellation_reason varchar(255),
+        card_last_four varchar(255),
+        delivery_address varchar(255),
+        delivery_city varchar(255),
+        delivery_district varchar(255),
+        delivery_instructions varchar(255),
+        delivery_phone varchar(255),
+        dispute_reason varchar(255),
+        dispute_resolution varchar(255),
+        mobile_money_number varchar(255),
+        notes varchar(255),
+        payment_provider varchar(255),
+        payment_provider_reference varchar(255),
+        transaction_reference varchar(255) not null unique,
+        delivery_status enum ('DELIVERED','FAILED','IN_TRANSIT','OUT_FOR_DELIVERY','PENDING','RETURNED','SCHEDULED'),
+        payment_method enum ('BANK_TRANSFER','CASH_ON_DELIVERY','CREDIT_CARD','CRYPTO','DEBIT_CARD','MOBILE_MONEY','PAYPAL') not null,
+        payment_status enum ('CANCELLED','COMPLETED','FAILED','PARTIALLY_REFUNDED','PENDING','PROCESSING','REFUNDED') not null,
+        transaction_status enum ('CANCELLED','COMPLETED','CONFIRMED','DELIVERED','DISPUTED','INITIATED','PROCESSING','REFUNDED') not null,
+        primary key (id)
+    )
+2025-11-24 08:21:38 [restartedMain] DEBUG org.hibernate.SQL - 
+    create table users (
+        email_verified boolean not null,
+        failed_login_attempts integer not null,
+        login_count integer not null,
+        phone_verified boolean not null,
+        rating_average float(53),
+        rating_count integer,
+        total_purchases integer,
+        total_sales integer,
+        verified_seller boolean not null,
+        account_locked_until timestamp(6),
+        created_at timestamp(6) not null,
+        date_of_birth timestamp(6),
+        id bigint generated by default as identity,
+        last_login timestamp(6),
+        updated_at timestamp(6) not null,
+        business_license varchar(255),
+        city varchar(255),
+        country varchar(255) not null,
+        district varchar(255),
+        email varchar(255) not null unique,
+        first_name varchar(255) not null,
+        last_name varchar(255) not null,
+        location varchar(255),
+        national_id varchar(255),
+        notification_preferences varchar(255),
+        password varchar(255) not null,
+        phone_number varchar(255) not null,
+        preferred_language varchar(255) not null,
+        profile_image varchar(255),
+        tax_id varchar(255),
+        gender enum ('FEMALE','MALE','OTHER','PREFER_NOT_TO_SAY'),
+        status enum ('ACTIVE','BANNED','DEACTIVATED','PENDING_VERIFICATION','SUSPENDED') not null,
+        user_type enum ('ADMIN','BOTH','BUYER','SELLER') not null,
+        primary key (id)
+    )
+2025-11-24 08:21:38 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists categories 
+       add constraint FK9il7y6fehxwunjeepq0n7g5rd 
+       foreign key (parent_category_id) 
+       references categories
+2025-11-24 08:21:38 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists listing_attributes 
+       add constraint FKcybccpu0x17fky6xwlssksckw 
+       foreign key (listing_id) 
+       references listings
+2025-11-24 08:21:38 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists listing_images 
+       add constraint FKq8bkplrutxrfur5u7pppml04y 
+       foreign key (listing_id) 
+       references listings
+2025-11-24 08:21:38 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists listings 
+       add constraint FKbyfn7t3i7g0f11pcy5veh088p 
+       foreign key (category_id) 
+       references categories
+2025-11-24 08:21:38 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists listings 
+       add constraint FKdfglshentvek3cnsr7a4nwh7j 
+       foreign key (seller_id) 
+       references users
+2025-11-24 08:21:39 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists reviews 
+       add constraint FKef8fmvjeprcadspus2mmbo1aa 
+       foreign key (listing_id) 
+       references listings
+2025-11-24 08:21:39 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists reviews 
+       add constraint FK1sjw2c8j34ew366vfqxergp0b 
+       foreign key (reviewee_id) 
+       references users
+2025-11-24 08:21:39 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists reviews 
+       add constraint FKd1isgfajhtdl8mgg29up6mofi 
+       foreign key (reviewer_id) 
+       references users
+2025-11-24 08:21:39 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists reviews 
+       add constraint FKkaqv178xysaxtwl8vo0vyb9cs 
+       foreign key (transaction_id) 
+       references transactions
+2025-11-24 08:21:39 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists transactions 
+       add constraint FKijk7ii2fvalv59schbb3e0bof 
+       foreign key (buyer_id) 
+       references users
+2025-11-24 08:21:39 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists transactions 
+       add constraint FKgpnxemro2596g2kplteoi6m01 
+       foreign key (listing_id) 
+       references listings
+2025-11-24 08:21:39 [restartedMain] DEBUG org.hibernate.SQL - 
+    alter table if exists transactions 
+       add constraint FK50i2jege2ukupf1ynv0dq6eax 
+       foreign key (seller_id) 
+       references users
+2025-11-24 08:21:39 [restartedMain] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-11-24 08:21:40 [restartedMain] DEBUG c.l.b.config.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+2025-11-24 08:21:41 [restartedMain] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-11-24 08:21:41 [restartedMain] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoints beneath base path '/actuator'
+2025-11-24 08:21:41 [restartedMain] INFO  o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name authService
+2025-11-24 08:21:42 [restartedMain] INFO  o.s.b.a.h.H2ConsoleAutoConfiguration - H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:testdb'
+2025-11-24 08:21:42 [restartedMain] INFO  o.s.b.d.a.OptionalLiveReloadServer - LiveReload server is running on port 35729
+2025-11-24 08:21:42 [restartedMain] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8082 (http) with context path '/'
+2025-11-24 08:21:43 [restartedMain] INFO  c.linka.backend.BackendApplication - Started BackendApplication in 15.369 seconds (process running for 1391.587)
+2025-11-24 08:21:43 [restartedMain] DEBUG org.hibernate.SQL - 
+    select
+        count(*) 
+    from
+        users u1_0
+2025-11-24 08:21:44 [restartedMain] DEBUG org.hibernate.SQL - 
+    insert 
+    into
+        users
+        (account_locked_until, business_license, city, country, created_at, date_of_birth, district, email, email_verified, failed_login_attempts, first_name, gender, last_login, last_name, location, login_count, national_id, notification_preferences, password, phone_number, phone_verified, preferred_language, profile_image, rating_average, rating_count, status, tax_id, total_purchases, total_sales, updated_at, user_type, verified_seller, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2025-11-24 08:21:45 [restartedMain] DEBUG org.hibernate.SQL - 
+    insert 
+    into
+        users
+        (account_locked_until, business_license, city, country, created_at, date_of_birth, district, email, email_verified, failed_login_attempts, first_name, gender, last_login, last_name, location, login_count, national_id, notification_preferences, password, phone_number, phone_verified, preferred_language, profile_image, rating_average, rating_count, status, tax_id, total_purchases, total_sales, updated_at, user_type, verified_seller, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2025-11-24 08:21:46 [restartedMain] DEBUG org.hibernate.SQL - 
+    insert 
+    into
+        users
+        (account_locked_until, business_license, city, country, created_at, date_of_birth, district, email, email_verified, failed_login_attempts, first_name, gender, last_login, last_name, location, login_count, national_id, notification_preferences, password, phone_number, phone_verified, preferred_language, profile_image, rating_average, rating_count, status, tax_id, total_purchases, total_sales, updated_at, user_type, verified_seller, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2025-11-24 08:21:46 [restartedMain] DEBUG org.hibernate.SQL - 
+    select
+        count(*) 
+    from
+        categories c1_0
+2025-11-24 08:21:46 [restartedMain] DEBUG org.hibernate.SQL - 
+    insert 
+    into
+        categories
+        (is_active, color_code, created_at, description, emoji_symbol, is_featured, gradient_class, icon_name, item_count, meta_description, meta_title, name, parent_category_id, seo_keywords, slug, sort_order, updated_at, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2025-11-24 08:21:46 [restartedMain] DEBUG org.hibernate.SQL - 
+    insert 
+    into
+        categories
+        (is_active, color_code, created_at, description, emoji_symbol, is_featured, gradient_class, icon_name, item_count, meta_description, meta_title, name, parent_category_id, seo_keywords, slug, sort_order, updated_at, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2025-11-24 08:21:46 [restartedMain] DEBUG org.hibernate.SQL - 
+    insert 
+    into
+        categories
+        (is_active, color_code, created_at, description, emoji_symbol, is_featured, gradient_class, icon_name, item_count, meta_description, meta_title, name, parent_category_id, seo_keywords, slug, sort_order, updated_at, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2025-11-24 08:21:46 [restartedMain] INFO  o.s.b.d.a.ConditionEvaluationDeltaLoggingListener - Condition evaluation unchanged
+2025-11-24 08:24:36 [http-nio-8082-exec-1] INFO  o.a.c.c.C.[Tomcat-1].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-11-24 08:24:36 [http-nio-8082-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-11-24 08:24:36 [http-nio-8082-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 44 ms
+2025-11-24 08:24:36 [http-nio-8082-exec-1] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id 
+    from
+        users u1_0 
+    where
+        u1_0.email=? 
+    fetch
+        first ? rows only
+2025-11-24 08:24:36 [http-nio-8082-exec-1] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id 
+    from
+        users u1_0 
+    where
+        u1_0.phone_number=? 
+    fetch
+        first ? rows only
+2025-11-24 08:24:36 [http-nio-8082-exec-1] DEBUG org.hibernate.SQL - 
+    insert 
+    into
+        users
+        (account_locked_until, business_license, city, country, created_at, date_of_birth, district, email, email_verified, failed_login_attempts, first_name, gender, last_login, last_name, location, login_count, national_id, notification_preferences, password, phone_number, phone_verified, preferred_language, profile_image, rating_average, rating_count, status, tax_id, total_purchases, total_sales, updated_at, user_type, verified_seller, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2025-11-24 08:24:37 [http-nio-8082-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.account_locked_until,
+        u1_0.business_license,
+        u1_0.city,
+        u1_0.country,
+        u1_0.created_at,
+        u1_0.date_of_birth,
+        u1_0.district,
+        u1_0.email,
+        u1_0.email_verified,
+        u1_0.failed_login_attempts,
+        u1_0.first_name,
+        u1_0.gender,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.location,
+        u1_0.login_count,
+        u1_0.national_id,
+        u1_0.notification_preferences,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.phone_verified,
+        u1_0.preferred_language,
+        u1_0.profile_image,
+        u1_0.rating_average,
+        u1_0.rating_count,
+        u1_0.status,
+        u1_0.tax_id,
+        u1_0.total_purchases,
+        u1_0.total_sales,
+        u1_0.updated_at,
+        u1_0.user_type,
+        u1_0.verified_seller 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-11-24 08:24:37 [http-nio-8082-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.account_locked_until,
+        u1_0.business_license,
+        u1_0.city,
+        u1_0.country,
+        u1_0.created_at,
+        u1_0.date_of_birth,
+        u1_0.district,
+        u1_0.email,
+        u1_0.email_verified,
+        u1_0.failed_login_attempts,
+        u1_0.first_name,
+        u1_0.gender,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.location,
+        u1_0.login_count,
+        u1_0.national_id,
+        u1_0.notification_preferences,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.phone_verified,
+        u1_0.preferred_language,
+        u1_0.profile_image,
+        u1_0.rating_average,
+        u1_0.rating_count,
+        u1_0.status,
+        u1_0.tax_id,
+        u1_0.total_purchases,
+        u1_0.total_sales,
+        u1_0.updated_at,
+        u1_0.user_type,
+        u1_0.verified_seller 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-11-24 08:24:37 [http-nio-8082-exec-2] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.account_locked_until,
+        u1_0.business_license,
+        u1_0.city,
+        u1_0.country,
+        u1_0.created_at,
+        u1_0.date_of_birth,
+        u1_0.district,
+        u1_0.email,
+        u1_0.email_verified,
+        u1_0.failed_login_attempts,
+        u1_0.first_name,
+        u1_0.gender,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.location,
+        u1_0.login_count,
+        u1_0.national_id,
+        u1_0.notification_preferences,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.phone_verified,
+        u1_0.preferred_language,
+        u1_0.profile_image,
+        u1_0.rating_average,
+        u1_0.rating_count,
+        u1_0.status,
+        u1_0.tax_id,
+        u1_0.total_purchases,
+        u1_0.total_sales,
+        u1_0.updated_at,
+        u1_0.user_type,
+        u1_0.verified_seller 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-11-24 08:24:37 [http-nio-8082-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        c1_0.id,
+        c1_0.is_active,
+        c1_0.color_code,
+        c1_0.created_at,
+        c1_0.description,
+        c1_0.emoji_symbol,
+        c1_0.is_featured,
+        c1_0.gradient_class,
+        c1_0.icon_name,
+        c1_0.item_count,
+        c1_0.meta_description,
+        c1_0.meta_title,
+        c1_0.name,
+        c1_0.parent_category_id,
+        c1_0.seo_keywords,
+        c1_0.slug,
+        c1_0.sort_order,
+        c1_0.updated_at 
+    from
+        categories c1_0 
+    where
+        c1_0.is_active=true 
+    order by
+        c1_0.item_count desc,
+        c1_0.name 
+    fetch
+        first ? rows only
+2025-11-24 08:24:37 [http-nio-8082-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        l1_0.id,
+        l1_0.allow_offers,
+        l1_0.archived_at,
+        l1_0.auto_approve_offers,
+        l1_0.barcode,
+        l1_0.brand,
+        l1_0.category_id,
+        l1_0.city,
+        l1_0.color,
+        l1_0.condition_type,
+        l1_0.contact_count,
+        l1_0.created_at,
+        l1_0.description,
+        l1_0.dimensions,
+        l1_0.district,
+        l1_0.expires_at,
+        l1_0.favorite_count,
+        l1_0.is_featured,
+        l1_0.featured_image_index,
+        l1_0.featured_until,
+        l1_0.latitude,
+        l1_0.listing_type,
+        l1_0.location,
+        l1_0.longitude,
+        l1_0.main_image,
+        l1_0.material,
+        l1_0.min_order_quantity,
+        l1_0.minimum_offer,
+        l1_0.model,
+        l1_0.is_negotiable,
+        l1_0.original_price,
+        l1_0.is_premium,
+        l1_0.premium_until,
+        l1_0.price,
+        l1_0.published_at,
+        l1_0.quantity_available,
+        l1_0.seller_id,
+        l1_0.seo_description,
+        l1_0.seo_title,
+        l1_0.size,
+        l1_0.sku,
+        l1_0.status,
+        l1_0.tags,
+        l1_0.title,
+        l1_0.updated_at,
+        l1_0.view_count,
+        l1_0.weight_kg 
+    from
+        listings l1_0 
+    where
+        l1_0.status=? 
+        and l1_0.is_featured=true 
+    order by
+        l1_0.featured_until desc
+2025-11-24 08:24:37 [http-nio-8082-exec-2] DEBUG org.hibernate.SQL - 
+    select
+        l1_0.id,
+        l1_0.allow_offers,
+        l1_0.archived_at,
+        l1_0.auto_approve_offers,
+        l1_0.barcode,
+        l1_0.brand,
+        l1_0.category_id,
+        l1_0.city,
+        l1_0.color,
+        l1_0.condition_type,
+        l1_0.contact_count,
+        l1_0.created_at,
+        l1_0.description,
+        l1_0.dimensions,
+        l1_0.district,
+        l1_0.expires_at,
+        l1_0.favorite_count,
+        l1_0.is_featured,
+        l1_0.featured_image_index,
+        l1_0.featured_until,
+        l1_0.latitude,
+        l1_0.listing_type,
+        l1_0.location,
+        l1_0.longitude,
+        l1_0.main_image,
+        l1_0.material,
+        l1_0.min_order_quantity,
+        l1_0.minimum_offer,
+        l1_0.model,
+        l1_0.is_negotiable,
+        l1_0.original_price,
+        l1_0.is_premium,
+        l1_0.premium_until,
+        l1_0.price,
+        l1_0.published_at,
+        l1_0.quantity_available,
+        l1_0.seller_id,
+        l1_0.seo_description,
+        l1_0.seo_title,
+        l1_0.size,
+        l1_0.sku,
+        l1_0.status,
+        l1_0.tags,
+        l1_0.title,
+        l1_0.updated_at,
+        l1_0.view_count,
+        l1_0.weight_kg 
+    from
+        listings l1_0 
+    where
+        l1_0.status=? 
+    order by
+        l1_0.created_at desc 
+    fetch
+        first ? rows only
+2025-11-24 08:24:37 [http-nio-8082-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        s1_0.parent_category_id,
+        s1_0.id,
+        s1_0.is_active,
+        s1_0.color_code,
+        s1_0.created_at,
+        s1_0.description,
+        s1_0.emoji_symbol,
+        s1_0.is_featured,
+        s1_0.gradient_class,
+        s1_0.icon_name,
+        s1_0.item_count,
+        s1_0.meta_description,
+        s1_0.meta_title,
+        s1_0.name,
+        s1_0.seo_keywords,
+        s1_0.slug,
+        s1_0.sort_order,
+        s1_0.updated_at 
+    from
+        categories s1_0 
+    where
+        s1_0.parent_category_id=?
+2025-11-24 08:24:37 [http-nio-8082-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        s1_0.parent_category_id,
+        s1_0.id,
+        s1_0.is_active,
+        s1_0.color_code,
+        s1_0.created_at,
+        s1_0.description,
+        s1_0.emoji_symbol,
+        s1_0.is_featured,
+        s1_0.gradient_class,
+        s1_0.icon_name,
+        s1_0.item_count,
+        s1_0.meta_description,
+        s1_0.meta_title,
+        s1_0.name,
+        s1_0.seo_keywords,
+        s1_0.slug,
+        s1_0.sort_order,
+        s1_0.updated_at 
+    from
+        categories s1_0 
+    where
+        s1_0.parent_category_id=?
+2025-11-24 08:24:37 [http-nio-8082-exec-4] DEBUG org.hibernate.SQL - 
+    select
+        s1_0.parent_category_id,
+        s1_0.id,
+        s1_0.is_active,
+        s1_0.color_code,
+        s1_0.created_at,
+        s1_0.description,
+        s1_0.emoji_symbol,
+        s1_0.is_featured,
+        s1_0.gradient_class,
+        s1_0.icon_name,
+        s1_0.item_count,
+        s1_0.meta_description,
+        s1_0.meta_title,
+        s1_0.name,
+        s1_0.seo_keywords,
+        s1_0.slug,
+        s1_0.sort_order,
+        s1_0.updated_at 
+    from
+        categories s1_0 
+    where
+        s1_0.parent_category_id=?
+2025-11-24 08:26:06 [http-nio-8082-exec-6] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.account_locked_until,
+        u1_0.business_license,
+        u1_0.city,
+        u1_0.country,
+        u1_0.created_at,
+        u1_0.date_of_birth,
+        u1_0.district,
+        u1_0.email,
+        u1_0.email_verified,
+        u1_0.failed_login_attempts,
+        u1_0.first_name,
+        u1_0.gender,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.location,
+        u1_0.login_count,
+        u1_0.national_id,
+        u1_0.notification_preferences,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.phone_verified,
+        u1_0.preferred_language,
+        u1_0.profile_image,
+        u1_0.rating_average,
+        u1_0.rating_count,
+        u1_0.status,
+        u1_0.tax_id,
+        u1_0.total_purchases,
+        u1_0.total_sales,
+        u1_0.updated_at,
+        u1_0.user_type,
+        u1_0.verified_seller 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-11-24 08:26:06 [http-nio-8082-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.account_locked_until,
+        u1_0.business_license,
+        u1_0.city,
+        u1_0.country,
+        u1_0.created_at,
+        u1_0.date_of_birth,
+        u1_0.district,
+        u1_0.email,
+        u1_0.email_verified,
+        u1_0.failed_login_attempts,
+        u1_0.first_name,
+        u1_0.gender,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.location,
+        u1_0.login_count,
+        u1_0.national_id,
+        u1_0.notification_preferences,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.phone_verified,
+        u1_0.preferred_language,
+        u1_0.profile_image,
+        u1_0.rating_average,
+        u1_0.rating_count,
+        u1_0.status,
+        u1_0.tax_id,
+        u1_0.total_purchases,
+        u1_0.total_sales,
+        u1_0.updated_at,
+        u1_0.user_type,
+        u1_0.verified_seller 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-11-24 08:26:06 [http-nio-8082-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        c1_0.id,
+        c1_0.is_active,
+        c1_0.color_code,
+        c1_0.created_at,
+        c1_0.description,
+        c1_0.emoji_symbol,
+        c1_0.is_featured,
+        c1_0.gradient_class,
+        c1_0.icon_name,
+        c1_0.item_count,
+        c1_0.meta_description,
+        c1_0.meta_title,
+        c1_0.name,
+        c1_0.parent_category_id,
+        c1_0.seo_keywords,
+        c1_0.slug,
+        c1_0.sort_order,
+        c1_0.updated_at 
+    from
+        categories c1_0 
+    where
+        c1_0.is_active 
+    order by
+        c1_0.sort_order
+2025-11-24 08:26:06 [http-nio-8082-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        s1_0.parent_category_id,
+        s1_0.id,
+        s1_0.is_active,
+        s1_0.color_code,
+        s1_0.created_at,
+        s1_0.description,
+        s1_0.emoji_symbol,
+        s1_0.is_featured,
+        s1_0.gradient_class,
+        s1_0.icon_name,
+        s1_0.item_count,
+        s1_0.meta_description,
+        s1_0.meta_title,
+        s1_0.name,
+        s1_0.seo_keywords,
+        s1_0.slug,
+        s1_0.sort_order,
+        s1_0.updated_at 
+    from
+        categories s1_0 
+    where
+        s1_0.parent_category_id=?
+2025-11-24 08:26:06 [http-nio-8082-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        s1_0.parent_category_id,
+        s1_0.id,
+        s1_0.is_active,
+        s1_0.color_code,
+        s1_0.created_at,
+        s1_0.description,
+        s1_0.emoji_symbol,
+        s1_0.is_featured,
+        s1_0.gradient_class,
+        s1_0.icon_name,
+        s1_0.item_count,
+        s1_0.meta_description,
+        s1_0.meta_title,
+        s1_0.name,
+        s1_0.seo_keywords,
+        s1_0.slug,
+        s1_0.sort_order,
+        s1_0.updated_at 
+    from
+        categories s1_0 
+    where
+        s1_0.parent_category_id=?
+2025-11-24 08:26:06 [http-nio-8082-exec-5] DEBUG org.hibernate.SQL - 
+    select
+        s1_0.parent_category_id,
+        s1_0.id,
+        s1_0.is_active,
+        s1_0.color_code,
+        s1_0.created_at,
+        s1_0.description,
+        s1_0.emoji_symbol,
+        s1_0.is_featured,
+        s1_0.gradient_class,
+        s1_0.icon_name,
+        s1_0.item_count,
+        s1_0.meta_description,
+        s1_0.meta_title,
+        s1_0.name,
+        s1_0.seo_keywords,
+        s1_0.slug,
+        s1_0.sort_order,
+        s1_0.updated_at 
+    from
+        categories s1_0 
+    where
+        s1_0.parent_category_id=?
+2025-11-24 08:26:06 [http-nio-8082-exec-6] DEBUG org.hibernate.SQL - 
+    select
+        l1_0.id,
+        l1_0.allow_offers,
+        l1_0.archived_at,
+        l1_0.auto_approve_offers,
+        l1_0.barcode,
+        l1_0.brand,
+        l1_0.category_id,
+        l1_0.city,
+        l1_0.color,
+        l1_0.condition_type,
+        l1_0.contact_count,
+        l1_0.created_at,
+        l1_0.description,
+        l1_0.dimensions,
+        l1_0.district,
+        l1_0.expires_at,
+        l1_0.favorite_count,
+        l1_0.is_featured,
+        l1_0.featured_image_index,
+        l1_0.featured_until,
+        l1_0.latitude,
+        l1_0.listing_type,
+        l1_0.location,
+        l1_0.longitude,
+        l1_0.main_image,
+        l1_0.material,
+        l1_0.min_order_quantity,
+        l1_0.minimum_offer,
+        l1_0.model,
+        l1_0.is_negotiable,
+        l1_0.original_price,
+        l1_0.is_premium,
+        l1_0.premium_until,
+        l1_0.price,
+        l1_0.published_at,
+        l1_0.quantity_available,
+        l1_0.seller_id,
+        l1_0.seo_description,
+        l1_0.seo_title,
+        l1_0.size,
+        l1_0.sku,
+        l1_0.status,
+        l1_0.tags,
+        l1_0.title,
+        l1_0.updated_at,
+        l1_0.view_count,
+        l1_0.weight_kg 
+    from
+        listings l1_0 
+    where
+        l1_0.status=? 
+    order by
+        l1_0.created_at desc,
+        l1_0.created_at desc 
+    fetch
+        first ? rows only
+2025-11-24 08:26:42 [http-nio-8082-exec-7] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.account_locked_until,
+        u1_0.business_license,
+        u1_0.city,
+        u1_0.country,
+        u1_0.created_at,
+        u1_0.date_of_birth,
+        u1_0.district,
+        u1_0.email,
+        u1_0.email_verified,
+        u1_0.failed_login_attempts,
+        u1_0.first_name,
+        u1_0.gender,
+        u1_0.last_login,
+        u1_0.last_name,
+        u1_0.location,
+        u1_0.login_count,
+        u1_0.national_id,
+        u1_0.notification_preferences,
+        u1_0.password,
+        u1_0.phone_number,
+        u1_0.phone_verified,
+        u1_0.preferred_language,
+        u1_0.profile_image,
+        u1_0.rating_average,
+        u1_0.rating_count,
+        u1_0.status,
+        u1_0.tax_id,
+        u1_0.total_purchases,
+        u1_0.total_sales,
+        u1_0.updated_at,
+        u1_0.user_type,
+        u1_0.verified_seller 
+    from
+        users u1_0 
+    where
+        u1_0.email=?
+2025-11-24 08:26:43 [http-nio-8082-exec-7] DEBUG org.hibernate.SQL - 
+    select
+        c1_0.id,
+        c1_0.is_active,
+        c1_0.color_code,
+        c1_0.created_at,
+        c1_0.description,
+        c1_0.emoji_symbol,
+        c1_0.is_featured,
+        c1_0.gradient_class,
+        c1_0.icon_name,
+        c1_0.item_count,
+        c1_0.meta_description,
+        c1_0.meta_title,
+        c1_0.name,
+        c1_0.parent_category_id,
+        c1_0.seo_keywords,
+        c1_0.slug,
+        c1_0.sort_order,
+        c1_0.updated_at 
+    from
+        categories c1_0 
+    where
+        c1_0.is_active 
+    order by
+        c1_0.sort_order
+2025-11-24 08:26:43 [http-nio-8082-exec-7] DEBUG org.hibernate.SQL - 
+    select
+        s1_0.parent_category_id,
+        s1_0.id,
+        s1_0.is_active,
+        s1_0.color_code,
+        s1_0.created_at,
+        s1_0.description,
+        s1_0.emoji_symbol,
+        s1_0.is_featured,
+        s1_0.gradient_class,
+        s1_0.icon_name,
+        s1_0.item_count,
+        s1_0.meta_description,
+        s1_0.meta_title,
+        s1_0.name,
+        s1_0.seo_keywords,
+        s1_0.slug,
+        s1_0.sort_order,
+        s1_0.updated_at 
+    from
+        categories s1_0 
+    where
+        s1_0.parent_category_id=?
+2025-11-24 08:26:43 [http-nio-8082-exec-7] DEBUG org.hibernate.SQL - 
+    select
+        s1_0.parent_category_id,
+        s1_0.id,
+        s1_0.is_active,
+        s1_0.color_code,
+        s1_0.created_at,
+        s1_0.description,
+        s1_0.emoji_symbol,
+        s1_0.is_featured,
+        s1_0.gradient_class,
+        s1_0.icon_name,
+        s1_0.item_count,
+        s1_0.meta_description,
+        s1_0.meta_title,
+        s1_0.name,
+        s1_0.seo_keywords,
+        s1_0.slug,
+        s1_0.sort_order,
+        s1_0.updated_at 
+    from
+        categories s1_0 
+    where
+        s1_0.parent_category_id=?
+2025-11-24 08:26:43 [http-nio-8082-exec-7] DEBUG org.hibernate.SQL - 
+    select
+        s1_0.parent_category_id,
+        s1_0.id,
+        s1_0.is_active,
+        s1_0.color_code,
+        s1_0.created_at,
+        s1_0.description,
+        s1_0.emoji_symbol,
+        s1_0.is_featured,
+        s1_0.gradient_class,
+        s1_0.icon_name,
+        s1_0.item_count,
+        s1_0.meta_description,
+        s1_0.meta_title,
+        s1_0.name,
+        s1_0.seo_keywords,
+        s1_0.slug,
+        s1_0.sort_order,
+        s1_0.updated_at 
+    from
+        categories s1_0 
+    where
+        s1_0.parent_category_id=?
