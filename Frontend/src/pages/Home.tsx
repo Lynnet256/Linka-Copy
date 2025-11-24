@@ -1,0 +1,348 @@
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useQuery } from 'react-query';
+import { Search, TrendingUp, Clock, Heart } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { listingService } from '../services/listingService';
+import { categoryService } from '../services/categoryService';
+import ListingGrid from '../components/ListingGrid';
+import { Button } from '../components/ui/Button';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
+import { Loading } from '../components/ui/Loading';
+
+export default function Home() {
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
+  // Fetch featured listings
+  const { data: featuredListings, isLoading: featuredLoading } = useQuery(
+    'featuredListings',
+    () => listingService.getFeaturedListings(),
+    {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+    }
+  );
+
+  // Fetch latest listings
+  const { data: latestListings, isLoading: latestLoading } = useQuery(
+    'latestListings',
+    () => listingService.getLatestListings(8),
+    {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+    }
+  );
+
+  // Fetch popular categories
+  const { data: categories, isLoading: categoriesLoading } = useQuery(
+    'popularCategories',
+    () => categoryService.getPopularCategories(8),
+    {
+      staleTime: 10 * 60 * 1000, // 10 minutes
+    }
+  );
+
+  const handlePostAdClick = () => {
+    if (isAuthenticated) {
+      navigate('/post-ad');
+    } else {
+      navigate('/login');
+    }
+  };
+
+  const handleSearchClick = () => {
+    navigate('/search');
+  };
+
+  const getCategoryIcon = (categoryName: string): string => {
+    const name = categoryName.toLowerCase();
+    
+    if (name.includes('electronic') || name.includes('phone') || name.includes('computer')) {
+      return '💻';
+    }
+    if (name.includes('furniture') || name.includes('home')) {
+      return '🪑';
+    }
+    if (name.includes('clothing') || name.includes('fashion') || name.includes('apparel')) {
+      return '👕';
+    }
+    if (name.includes('book')) {
+      return '📚';
+    }
+    if (name.includes('sport') || name.includes('fitness')) {
+      return '⚽';
+    }
+    if (name.includes('car') || name.includes('vehicle') || name.includes('automotive')) {
+      return '🚗';
+    }
+    if (name.includes('garden') || name.includes('plant')) {
+      return '🌱';
+    }
+    if (name.includes('music') || name.includes('audio')) {
+      return '🎵';
+    }
+    if (name.includes('food') || name.includes('restaurant')) {
+      return '🍽️';
+    }
+    if (name.includes('beauty') || name.includes('cosmetic')) {
+      return '💄';
+    }
+    if (name.includes('baby') || name.includes('kid')) {
+      return '👶';
+    }
+    if (name.includes('pet') || name.includes('animal')) {
+      return '🐕';
+    }
+    
+    return '📦';
+  };
+
+  return (
+    <div className="min-h-screen">
+      {/* Hero Section */}
+      <section className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+        <div className="container mx-auto px-4 py-20">
+          <div className="max-w-4xl mx-auto text-center">
+            <h1 className="text-5xl md:text-7xl font-bold mb-6">
+              Welcome to LinkA
+            </h1>
+            <p className="text-xl md:text-2xl mb-8 text-blue-100">
+              Your trusted marketplace for buying and selling items locally in Uganda
+            </p>
+            <p className="text-lg mb-10 text-blue-200 max-w-2xl mx-auto">
+              Connect with your community, discover great deals, and start selling today!
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button
+                onClick={handlePostAdClick}
+                size="lg"
+                className="bg-white text-blue-600 hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
+              >
+                Start Selling
+              </Button>
+              <Button
+                onClick={handleSearchClick}
+                variant="outline"
+                size="lg"
+                className="border-white text-white hover:bg-white hover:text-blue-600 px-8 py-4 text-lg font-semibold"
+              >
+                <Search className="mr-2" size={20} />
+                Browse Items
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Quick Search Bar */}
+      <section className="bg-white shadow-sm">
+        <div className="container mx-auto px-4 py-6">
+          <div className="max-w-2xl mx-auto">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+              <button
+                onClick={handleSearchClick}
+                className="w-full pl-12 pr-4 py-4 text-left bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+              >
+                <span className="text-gray-500">Search for items, brands, or categories...</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Categories */}
+      <section className="py-16 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Browse Categories</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Explore our wide range of categories to find exactly what you're looking for
+            </p>
+          </div>
+
+          {categoriesLoading ? (
+            <div className="flex justify-center py-12">
+              <Loading size="lg" text="Loading categories..." />
+            </div>
+          ) : categories && categories.length > 0 ? (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              {categories.map((category) => (
+                <Link key={category.id} to={`/category/${category.slug}`}>
+                  <Card className="hover:shadow-lg transition-shadow duration-300 cursor-pointer group">
+                    <CardContent className="p-6 text-center">
+                      <div className="text-4xl mb-3">
+                        {category.emojiSymbol || getCategoryIcon(category.name)}
+                      </div>
+                      <h3 className="font-semibold text-lg mb-2 text-gray-900 group-hover:text-blue-600 transition-colors">
+                        {category.name}
+                      </h3>
+                      <p className="text-gray-600 text-sm">
+                        {category.itemCount || 0} items
+                      </p>
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-gray-600">No categories available at the moment.</p>
+            </div>
+          )}
+
+          <div className="text-center mt-8">
+            <Button
+              onClick={() => navigate('/categories')}
+              variant="outline"
+              className="px-8 py-3"
+            >
+              View All Categories
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Listings */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between mb-12">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">Featured Listings</h2>
+              <p className="text-gray-600">Hand-picked items from our community</p>
+            </div>
+            <TrendingUp className="text-blue-600" size={32} />
+          </div>
+
+          {featuredLoading ? (
+            <div className="flex justify-center py-12">
+              <Loading size="lg" text="Loading featured items..." />
+            </div>
+          ) : featuredListings && featuredListings.length > 0 ? (
+            <ListingGrid
+              listings={featuredListings}
+              loading={featuredLoading}
+              emptyMessage="No featured listings available"
+            />
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-gray-600">No featured listings available at the moment.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Latest Listings */}
+      <section className="py-16 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between mb-12">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">Latest Listings</h2>
+              <p className="text-gray-600">Recently posted items from our sellers</p>
+            </div>
+            <Clock className="text-green-600" size={32} />
+          </div>
+
+          {latestLoading ? (
+            <div className="flex justify-center py-12">
+              <Loading size="lg" text="Loading latest items..." />
+            </div>
+          ) : latestListings && latestListings.length > 0 ? (
+            <ListingGrid
+              listings={latestListings}
+              loading={latestLoading}
+              emptyMessage="No latest listings available"
+            />
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-gray-600">No listings available at the moment.</p>
+            </div>
+          )}
+
+          <div className="text-center mt-8">
+            <Button
+              onClick={handleSearchClick}
+              className="px-8 py-3"
+            >
+              Browse All Items
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Why Choose LinkA?</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              We're building the most trusted marketplace for East Africa
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <Card className="text-center">
+              <CardContent className="p-8">
+                <div className="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-4">Trusted Platform</h3>
+                <p className="text-gray-600">
+                  Secure transactions and verified users for safe trading within Uganda
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center">
+              <CardContent className="p-8">
+                <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-4">Local Community</h3>
+                <p className="text-gray-600">
+                  Connect with people in your neighborhood for easy pickups and local deals
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center">
+              <CardContent className="p-8">
+                <div className="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-4">Free to Use</h3>
+                <p className="text-gray-600">
+                  No hidden fees or subscription costs. Start selling today with mobile money integration
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 bg-blue-600 text-white">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-3xl font-bold mb-4">Ready to Start Selling?</h2>
+          <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+            Join thousands of sellers in Uganda who trust LinkA to sell their items
+          </p>
+          <Button
+            onClick={handlePostAdClick}
+            size="lg"
+            className="bg-white text-blue-600 hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
+          >
+            {isAuthenticated ? 'Post Your First Ad' : 'Sign Up & Start Selling'}
+          </Button>
+        </div>
+      </section>
+    </div>
+  );
+}
