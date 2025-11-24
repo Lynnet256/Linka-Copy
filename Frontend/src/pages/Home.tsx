@@ -1,18 +1,18 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQuery } from 'react-query';
-import { Search, TrendingUp, Clock, Heart } from 'lucide-react';
+import { TrendingUp, Clock } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { listingService } from '../services/listingService';
-import { categoryService } from '../services/categoryService';
+import { enhancedCategoryService } from '../services/enhancedCategoryService';
+import { useNavigationService } from '../services/navigationService';
 import ListingGrid from '../components/ListingGrid';
 import { Button } from '../components/ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
-import { Loading } from '../components/ui/Loading';
+import { Card, CardContent } from '../components/ui/Card';
+import { CategoryLoading, EnhancedLoading } from '../components/ui/EnhancedLoading';
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
-  const navigate = useNavigate();
+  const navigationService = useNavigationService();
 
   // Fetch featured listings
   const { data: featuredListings, isLoading: featuredLoading } = useQuery(
@@ -32,25 +32,34 @@ export default function Home() {
     }
   );
 
-  // Fetch popular categories
-  const { data: categories, isLoading: categoriesLoading } = useQuery(
+  // Fetch popular categories using enhanced service
+  const { data: categoriesData, isLoading: categoriesLoading } = useQuery(
     'popularCategories',
-    () => categoryService.getPopularCategories(8),
+    async () => {
+      const result = await enhancedCategoryService.getPopularCategories(8);
+      return result;
+    },
     {
       staleTime: 10 * 60 * 1000, // 10 minutes
+      retry: 3,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
     }
   );
 
-  const handlePostAdClick = () => {
-    if (isAuthenticated) {
-      navigate('/post-ad');
-    } else {
-      navigate('/login');
-    }
+  const categories = categoriesData?.categories || [];
+
+  const handlePostAdClick = async () => {
+    await navigationService.navigateToStartSelling({
+      onSuccess: () => console.log('Navigated to post ad'),
+      onError: (error) => console.error('Navigation error:', error)
+    });
   };
 
-  const handleSearchClick = () => {
-    navigate('/search');
+  const handleSearchClick = async () => {
+    await navigationService.navigateToSearch(undefined, {
+      onSuccess: () => console.log('Navigated to search'),
+      onError: (error) => console.error('Navigation error:', error)
+    });
   };
 
   const getCategoryIcon = (categoryName: string): string => {
@@ -116,40 +125,26 @@ export default function Home() {
               <Button
                 onClick={handlePostAdClick}
                 size="lg"
-                className="bg-white text-blue-600 hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
+                className="bg-yellow-500 hover:bg-yellow-400 text-red-900 px-8 py-4 text-lg font-semibold shadow-lg"
               >
                 Start Selling
               </Button>
               <Button
                 onClick={handleSearchClick}
-                variant="outline"
                 size="lg"
-                className="border-white text-white hover:bg-white hover:text-blue-600 px-8 py-4 text-lg font-semibold"
+                className="px-8 py-4 text-lg font-semibold shadow-lg text-white border-2 border-white/30 backdrop-blur-sm hover:border-white hover:shadow-xl transition-all duration-300"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(75, 14, 30, 0.9), rgba(108, 31, 47, 0.9))'
+                }}
               >
-                <Search className="mr-2" size={20} />
-                Browse Items
+                Browse Categories
               </Button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Quick Search Bar */}
-      <section className="bg-white shadow-sm">
-        <div className="container mx-auto px-4 py-6">
-          <div className="max-w-2xl mx-auto">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-              <button
-                onClick={handleSearchClick}
-                className="w-full pl-12 pr-4 py-4 text-left bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-              >
-                <span className="text-gray-500">Search for items, brands, or categories...</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+
 
       {/* Featured Categories */}
       <section className="py-16 bg-gray-50">
@@ -162,9 +157,7 @@ export default function Home() {
           </div>
 
           {categoriesLoading ? (
-            <div className="flex justify-center py-12">
-              <Loading size="lg" text="Loading categories..." />
-            </div>
+            <CategoryLoading />
           ) : categories && categories.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {categories.map((category) => (
@@ -193,7 +186,7 @@ export default function Home() {
 
           <div className="text-center mt-8">
             <Button
-              onClick={() => navigate('/categories')}
+              onClick={() => navigationService.navigateToCategories()}
               variant="outline"
               className="px-8 py-3"
             >
@@ -215,9 +208,7 @@ export default function Home() {
           </div>
 
           {featuredLoading ? (
-            <div className="flex justify-center py-12">
-              <Loading size="lg" text="Loading featured items..." />
-            </div>
+            <EnhancedLoading size="lg" text="Loading featured items..." />
           ) : featuredListings && featuredListings.length > 0 ? (
             <ListingGrid
               listings={featuredListings}
@@ -244,9 +235,7 @@ export default function Home() {
           </div>
 
           {latestLoading ? (
-            <div className="flex justify-center py-12">
-              <Loading size="lg" text="Loading latest items..." />
-            </div>
+            <EnhancedLoading size="lg" text="Loading latest items..." />
           ) : latestListings && latestListings.length > 0 ? (
             <ListingGrid
               listings={latestListings}
@@ -328,16 +317,21 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-blue-600 text-white">
+      <section 
+        className="py-16 text-white"
+        style={{
+          background: 'linear-gradient(135deg, rgba(75, 14, 30, 0.95), rgba(108, 31, 47, 0.95))'
+        }}
+      >
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to Start Selling?</h2>
-          <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
             Join thousands of sellers in Uganda who trust LinkA to sell their items
           </p>
           <Button
             onClick={handlePostAdClick}
             size="lg"
-            className="bg-white text-blue-600 hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
+            className="bg-yellow-500 hover:bg-yellow-400 text-red-900 px-8 py-4 text-lg font-semibold shadow-lg"
           >
             {isAuthenticated ? 'Post Your First Ad' : 'Sign Up & Start Selling'}
           </Button>

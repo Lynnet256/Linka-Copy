@@ -12,26 +12,28 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8082',
-        changeOrigin: true,
-        secure: false,
-      },
-    },
+    // proxy disabled to use direct API calls to mock server
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    sourcemap: false, // Disable sourcemaps for production
+    minify: 'terser',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+          router: ['react-router-dom'],
+          ui: ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu']
+        }
+      }
+    }
   },
   preview: {
-    port: 4173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8082',
-        changeOrigin: true,
-        secure: false,
-      },
-    },
+    port: process.env.PORT ? parseInt(process.env.PORT) : 4173,
+    host: true, // Bind to all interfaces for Railway
   },
+  define: {
+    // Ensure proper environment variable handling
+    __DEV__: JSON.stringify(false),
+  }
 })

@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { AuthProvider } from './contexts/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -9,6 +9,7 @@ import { Loading, FullPageLoading } from './components/ui/Loading';
 import './App.css';
 
 // Lazy load page components for code splitting
+const SplashPage = lazy(() => import('./pages/SplashPage'));
 const Home = lazy(() => import('./pages/Home'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
@@ -19,6 +20,8 @@ const Search = lazy(() => import('./pages/Search'));
 const About = lazy(() => import('./pages/About'));
 const ListingDetail = lazy(() => import('./pages/ListingDetail'));
 const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const ChatbotPage = lazy(() => import('./pages/ChatbotPage'));
+const HelpPage = lazy(() => import('./pages/HelpPage'));
 
 // Create React Query client with optimized caching
 const queryClient = new QueryClient({
@@ -71,6 +74,12 @@ export const queryKeys = {
 } as const;
 
 // Lazy-loaded page components with Suspense wrappers
+const LazySplashPage = () => (
+  <Suspense fallback={<FullPageLoading text="Loading..." />}>
+    <SplashPage />
+  </Suspense>
+);
+
 const LazyHome = () => (
   <Suspense fallback={<FullPageLoading text="Loading Home..." />}>
     <Home />
@@ -131,6 +140,18 @@ const LazyCategoryPage = () => (
   </Suspense>
 );
 
+const LazyChatbotPage = () => (
+  <Suspense fallback={<FullPageLoading text="Loading Chatbot..." />}>
+    <ChatbotPage />
+  </Suspense>
+);
+
+const LazyHelpPage = () => (
+  <Suspense fallback={<FullPageLoading text="Loading Help..." />}>
+    <HelpPage />
+  </Suspense>
+);
+
 function App() {
   return (
     <ErrorBoundary
@@ -143,26 +164,47 @@ function App() {
         <AuthProvider>
           <Router>
             <MediaErrorBoundary>
-              <Layout>
-                <Routes>
-                  {/* Public routes */}
-                  <Route path="/" element={<LazyHome />} />
-                  <Route path="/login" element={<LazyLogin />} />
-                  <Route path="/register" element={<LazyRegister />} />
-                  <Route path="/about" element={<LazyAbout />} />
-                  <Route path="/categories" element={<LazyCategories />} />
-                  <Route path="/category/:slug" element={<LazyCategoryPage />} />
-                  <Route path="/search" element={<LazySearch />} />
-                  <Route path="/listing/:id" element={<LazyListingDetail />} />
-                  
-                  {/* Protected routes */}
-                  <Route path="/post-ad" element={<LazyPostAd />} />
-                  <Route path="/profile" element={<LazyProfile />} />
-                  
-                  {/* Catch all route */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Layout>
+              <Routes>
+                {/* Splash page - runs on app launch */}
+                <Route path="/" element={<LazySplashPage />} />
+                
+                {/* Splash page - dedicated route */}
+                <Route path="/splash" element={<LazySplashPage />} />
+                
+                {/* All other routes with layout */}
+                <Route path="/app/*" element={
+                  <Layout>
+                    <Routes>
+                      {/* Home page */}
+                      <Route path="home" element={<LazyHome />} />
+                      
+                      {/* Other public routes */}
+                      <Route path="login" element={<LazyLogin />} />
+                      <Route path="register" element={<LazyRegister />} />
+                      <Route path="about" element={<LazyAbout />} />
+                      <Route path="categories" element={<LazyCategories />} />
+                      <Route path="category/:slug" element={<LazyCategoryPage />} />
+                      <Route path="search" element={<LazySearch />} />
+                      <Route path="listing/:id" element={<LazyListingDetail />} />
+                      
+                      {/* Protected routes */}
+                      <Route path="post-ad" element={<LazyPostAd />} />
+                      <Route path="profile" element={<LazyProfile />} />
+                      
+                      {/* New pages */}
+                      <Route path="chatbot" element={<LazyChatbotPage />} />
+                      <Route path="help" element={<LazyHelpPage />} />
+                      
+                      {/* Redirect old home route */}
+                      <Route path="*" element={<RedirectToHome />} />
+                    </Routes>
+                  </Layout>
+                } />
+                
+                {/* Legacy route redirects */}
+                <Route path="/home" element={<RedirectToSplash />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
             </MediaErrorBoundary>
           </Router>
         </AuthProvider>
@@ -170,6 +212,24 @@ function App() {
     </ErrorBoundary>
   );
 }
+
+// Redirect component for old home route
+const RedirectToSplash: React.FC = () => {
+  const navigate = useNavigate();
+  React.useEffect(() => {
+    navigate('/');
+  }, [navigate]);
+  return <div>Redirecting to splash page...</div>;
+};
+
+// Redirect component for app routes
+const RedirectToHome: React.FC = () => {
+  const navigate = useNavigate();
+  React.useEffect(() => {
+    navigate('/app/home');
+  }, [navigate]);
+  return <div>Redirecting to app...</div>;
+};
 
 // Not Found component
 const NotFound: React.FC = () => (

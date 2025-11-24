@@ -1,22 +1,36 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from 'react-query';
-import { categoryService, Category } from '../services/categoryService';
+import { enhancedCategoryService } from '../services/enhancedCategoryService';
+import { Category } from '../services/categoryService';
+
 import { Card, CardContent } from '../components/ui/Card';
-import { Loading } from '../components/ui/Loading';
+import { CategoryLoading } from '../components/ui/EnhancedLoading';
 
 export default function Categories() {
-  const { data: categories, isLoading, error } = useQuery(
+  const { data: categoriesData, isLoading, error } = useQuery(
     'activeCategories',
-    () => categoryService.getActiveCategories()
+    async () => {
+      const result = await enhancedCategoryService.getActiveCategories({
+        useCache: true,
+        fallback: true,
+        timeout: 10000
+      });
+      return result;
+    },
+    {
+      retry: 3,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+      staleTime: 5 * 60 * 1000, // 5 minutes
+    }
   );
+
+  const categories = categoriesData?.categories || [];
+  const source = categoriesData?.source || 'api';
 
   if (isLoading) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-center items-center min-h-64">
-          <Loading size="lg" text="Loading categories..." />
-        </div>
+        <CategoryLoading />
       </div>
     );
   }

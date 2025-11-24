@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from './ui/Button';
-import { Search, Menu, X, User, Plus, LogOut } from 'lucide-react';
+import { Search, Menu, X, User, Plus, LogOut, Bell } from 'lucide-react';
 
 const Navbar: React.FC = () => {
   const { user, isAuthenticated, logout } = useAuth();
@@ -12,7 +12,7 @@ const Navbar: React.FC = () => {
   const handleLogout = async () => {
     try {
       await logout();
-      navigate('/');
+      navigate('/app/home');
     } catch (error) {
       console.error('Logout failed:', error);
     }
@@ -20,38 +20,46 @@ const Navbar: React.FC = () => {
 
   const handlePostAd = () => {
     if (isAuthenticated) {
-      navigate('/post-ad');
+      navigate('/app/post-ad');
     } else {
-      navigate('/login');
+      navigate('/app/login');
     }
   };
 
   return (
-    <nav className="bg-white shadow-lg border-b sticky top-0 z-50">
+    <nav 
+      className="sticky top-0 z-50 border-b border-white/20 backdrop-blur-md"
+      style={{
+        background: 'linear-gradient(135deg, rgba(75, 14, 30, 0.95), rgba(108, 31, 47, 0.95))'
+      }}
+    >
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center py-4">
           {/* Logo */}
-          <Link to="/" className="text-2xl font-bold text-blue-600">
+          <Link 
+            to="/" 
+            className="text-2xl font-bold text-white hover:text-yellow-300 transition-colors drop-shadow-sm"
+          >
             LinkA
           </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex space-x-6">
             <Link 
-              to="/categories" 
-              className="text-gray-700 hover:text-blue-600 transition-colors"
+              to="/app/categories" 
+              className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
             >
               Categories
             </Link>
             <Link 
-              to="/search" 
-              className="text-gray-700 hover:text-blue-600 transition-colors"
+              to="/app/search" 
+              className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
             >
               Search
             </Link>
             <Link 
-              to="/about" 
-              className="text-gray-700 hover:text-blue-600 transition-colors"
+              to="/app/about" 
+              className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
             >
               About
             </Link>
@@ -65,25 +73,48 @@ const Navbar: React.FC = () => {
                   variant="outline" 
                   size="sm"
                   onClick={handlePostAd}
-                  className="flex items-center space-x-1"
+                  className="flex items-center space-x-1 border-white/30 text-white hover:bg-white hover:text-red-900 backdrop-blur-sm"
                 >
                   <Plus size={16} />
                   <span>Post Ad</span>
                 </Button>
                 
                 <div className="relative group">
-                  <button className="flex items-center space-x-1 text-gray-700 hover:text-blue-600">
-                    <User size={18} />
-                    <span>{user.firstName}</span>
+                  <button className="flex items-center space-x-1 text-white/90 hover:text-yellow-300 transition-colors">
+                    <Bell size={18} />
                   </button>
                   
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                  <div className="absolute right-0 mt-2 w-48 bg-white/95 backdrop-blur-md rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                    <div className="py-1">
+                      <div className="px-4 py-2 text-sm text-gray-700 font-medium border-b">
+                        Notifications
+                      </div>
+                      <div className="px-4 py-2 text-sm text-gray-500">
+                        No new notifications
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="relative group">
+                  <button className="flex items-center space-x-1 text-white/90 hover:text-yellow-300 transition-colors">
+                    <User size={18} />
+                    <span className="font-medium">{user.firstName}</span>
+                  </button>
+                  
+                  <div className="absolute right-0 mt-2 w-48 bg-white/95 backdrop-blur-md rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
                     <div className="py-1">
                       <Link
-                        to="/profile"
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        to="/app/profile"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 font-medium"
                       >
                         Profile
+                      </Link>
+                      <Link
+                        to="/app/settings"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                      >
+                        Settings
                       </Link>
                       <button
                         onClick={handleLogout}
@@ -99,15 +130,16 @@ const Navbar: React.FC = () => {
             ) : (
               <>
                 <Link 
-                  to="/login" 
-                  className="text-gray-700 hover:text-blue-600 transition-colors"
+                  to="/app/login" 
+                  className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
                 >
                   Login
                 </Link>
                 <Button 
                   variant="primary" 
                   size="sm"
-                  onClick={() => navigate('/register')}
+                  onClick={() => navigate('/app/register')}
+                  className="bg-yellow-500 hover:bg-yellow-400 text-red-900 font-semibold"
                 >
                   Sign Up
                 </Button>
@@ -117,7 +149,7 @@ const Navbar: React.FC = () => {
 
           {/* Mobile menu button */}
           <button
-            className="md:hidden p-2"
+            className="md:hidden p-2 text-white hover:text-yellow-300 transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -126,31 +158,31 @@ const Navbar: React.FC = () => {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden border-t border-gray-200">
+          <div className="md:hidden border-t border-white/20 backdrop-blur-sm">
             <div className="py-4 space-y-2">
               <Link
-                to="/categories"
-                className="block py-2 text-gray-700 hover:text-blue-600"
+                to="/app/categories"
+                className="block py-2 text-white/90 hover:text-yellow-300 transition-colors font-medium"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Categories
               </Link>
               <Link
-                to="/search"
-                className="block py-2 text-gray-700 hover:text-blue-600"
+                to="/app/search"
+                className="block py-2 text-white/90 hover:text-yellow-300 transition-colors font-medium"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Search
               </Link>
               <Link
-                to="/about"
-                className="block py-2 text-gray-700 hover:text-blue-600"
+                to="/app/about"
+                className="block py-2 text-white/90 hover:text-yellow-300 transition-colors font-medium"
                 onClick={() => setIsMenuOpen(false)}
               >
                 About
               </Link>
               
-              <div className="border-t border-gray-200 pt-4 mt-4">
+              <div className="border-t border-white/20 pt-4 mt-4">
                 {isAuthenticated && user ? (
                   <>
                     <button
@@ -158,23 +190,30 @@ const Navbar: React.FC = () => {
                         handlePostAd();
                         setIsMenuOpen(false);
                       }}
-                      className="block w-full text-left py-2 text-blue-600 font-medium"
+                      className="block w-full text-left py-2 text-yellow-300 font-medium"
                     >
                       Post Ad
                     </button>
                     <Link
-                      to="/profile"
-                      className="block py-2 text-gray-700 hover:text-blue-600"
+                      to="/app/profile"
+                      className="block py-2 text-white/90 hover:text-yellow-300"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Profile
+                    </Link>
+                    <Link
+                      to="/app/settings"
+                      className="block py-2 text-white/90 hover:text-yellow-300"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      Settings
                     </Link>
                     <button
                       onClick={() => {
                         handleLogout();
                         setIsMenuOpen(false);
                       }}
-                      className="block w-full text-left py-2 text-red-600"
+                      className="block w-full text-left py-2 text-red-300"
                     >
                       Logout
                     </button>
@@ -182,15 +221,15 @@ const Navbar: React.FC = () => {
                 ) : (
                   <>
                     <Link
-                      to="/login"
-                      className="block py-2 text-gray-700 hover:text-blue-600"
+                      to="/app/login"
+                      className="block py-2 text-white/90 hover:text-yellow-300"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Login
                     </Link>
                     <Link
-                      to="/register"
-                      className="block py-2 text-blue-600 font-medium"
+                      to="/app/register"
+                      className="block py-2 text-yellow-300 font-medium"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Sign Up
