@@ -1,0 +1,21 @@
+{
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.profiles.windows": {
+    "PowerShell": {
+      "source": "PowerShell",
+      "args": [
+        "-NoProfile"
+      ]
+    },
+    "PowerShell 7": {
+      "path": "%ProgramFiles%\\PowerShell\\7\\pwsh.exe"
+    },
+    "Command Prompt": {
+      "path": "${env:COMSPEC}"
+    }
+  },
+  "terminal.integrated.shell.windows": "powershell.exe",
+  "terminal.integrated.shellArgs.windows": [
+    "-NoProfile"
+  ]
+}

@@ -1,0 +1,180 @@
+# LinkA Load Testing Configuration
+# This file contains load testing scenarios for the LinkA marketplace backend
+
+# Test Plan Configuration
+testPlan.name: LinkA Backend Load Testing
+testPlan.comments: Comprehensive load testing for production readiness
+
+# User Defined Variables
+userVariables:
+  - baseUrl: ${__P(baseUrl,https://backend-linka.railway.app)}
+  - apiVersion: ${__P(apiVersion,/api/v1)}
+  - thinkTime: ${__P(thinkTime,1000)}
+  - rampUpPeriod: ${__P(rampUpPeriod,300)}
+  - peakUsers: ${__P(peakUsers,100)}
+
+# HTTP Request Defaults
+httpRequestDefaults:
+  protocol: https
+  server: ${baseUrl}
+  port: 443
+  implementation: HttpClient4
+
+# Thread Groups
+threadGroups:
+
+  # Authentication Load Test
+  - name: Authentication Load Test
+    comment: Test authentication endpoints under load
+    threadCount: 50
+    rampUpPeriod: ${rampUpPeriod}
+    loopCount: 10
+    
+    testActions:
+      - name: User Login
+        method: POST
+        path: ${apiVersion}/auth/login
+        headers:
+          Content-Type: application/json
+        body: |
+          {
+            "email": "testuser${__threadNum}@example.com",
+            "password": "password123"
+          }
+        assertions:
+          - responseCode: 200
+          - responseTime: < 2000
+          
+      - name: Token Validation
+        method: GET
+        path: ${apiVersion}/auth/validate
+        headers:
+          Authorization: Bearer ${accessToken}
+        assertions:
+          - responseCode: 200
+          - responseTime: < 1000
+
+  # Listing Search Load Test  
+  - name: Listing Search Load Test
+    comment: Test search and browse functionality under load
+    threadCount: 75
+    rampUpPeriod: ${rampUpPeriod}
+    loopCount: 15
+    
+    testActions:
+      - name: Search Listings
+        method: GET
+        path: ${apiVersion}/listings/search
+        parameters:
+          - name: query
+            value: car
+          - name: category
+            value: vehicles
+          - name: city
+            value: Kampala
+          - name: page
+            value: 1
+          - name: size
+            value: 20
+        assertions:
+          - responseCode: 200
+          - responseTime: < 3000
+          
+      - name: Get Categories
+        method: GET
+        path: ${apiVersion}/categories
+        assertions:
+          - responseCode: 200
+          - responseTime: < 1500
+          
+      - name: Browse by Category
+        method: GET
+        path: ${apiVersion}/listings/category/vehicles
+        parameters:
+          - name: page
+            value: 1
+        assertions:
+          - responseCode: 200
+          - responseTime: < 2000
+
+  # Listing Details Load Test
+  - name: Listing Details Load Test
+    comment: Test listing detail endpoints
+    threadCount: 100
+    rampUpPeriod: ${rampUpPeriod}
+    loopCount: 20
+    
+    testActions:
+      - name: Get Listing Details
+        method: GET
+        path: ${apiVersion}/listings/listing-${__threadNum}
+        assertions:
+          - responseCode: 200
+          - responseTime: < 2500
+          
+      - name: Get Listing Images
+        method: GET
+        path: ${apiVersion}/listings/listing-${__threadNum}/images
+        assertions:
+          - responseCode: 200
+          - responseTime: < 3000
+
+  # Health Check Load Test
+  - name: Health Check Load Test
+    comment: Test health monitoring endpoints
+    threadCount: 25
+    rampUpPeriod: 60
+    loopCount: 50
+    
+    testActions:
+      - name: Health Check
+        method: GET
+        path: /actuator/health
+        assertions:
+          - responseCode: 200
+          - responseTime: < 500
+          
+      - name: Metrics Endpoint
+        method: GET
+        path: /actuator/metrics
+        assertions:
+          - responseCode: 200
+          - responseTime: < 1000
+
+# Performance Assertions
+performanceThresholds:
+  - assertion: Response Time
+    max: 5000  # 5 seconds maximum
+    average: 2000  # 2 seconds average
+    
+  - assertion: Throughput
+    minimum: 50  # 50 requests per second minimum
+    
+  - assertion: Error Rate
+    maximum: 1%  # Maximum 1% error rate
+    
+  - assertion: Success Rate
+    minimum: 99%  # Minimum 99% success rate
+
+# Test Data
+testData:
+  emailTemplates:
+    - "user{__threadNum}@test.com"
+    - "buyer{__threadNum}@example.com"
+    - "seller{__threadNum}@linka.com"
+    
+  searchQueries:
+    - "car"
+    - "phone" 
+    - "house"
+    - "computer"
+    - "bike"
+    - "furniture"
+    
+  categories:
+    - "vehicles"
+    - "electronics"
+    - "real-estate"
+    - "furniture"
+    - "jobs"
+    - "services"

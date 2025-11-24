@@ -1,0 +1,116 @@
+package com.linka.backend.dto;
+
+import com.linka.backend.entity.User;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import lombok.Data;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+
+public class AuthDtos {
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class RegisterRequest {
+        @NotBlank(message = "First name is required")
+        private String firstName;
+        
+        @NotBlank(message = "Last name is required")
+        private String lastName;
+        
+        @Email(message = "Invalid email format")
+        @NotBlank(message = "Email is required")
+        private String email;
+        
+        @Pattern(regexp = "^(\\+256|0)(7[0-9]{8}|3[0-9]{8})$", message = "Invalid Uganda phone number")
+        @NotBlank(message = "Phone number is required")
+        private String phoneNumber;
+        
+        @NotBlank(message = "Password is required")
+        private String password;
+        
+        @NotBlank(message = "Location is required")
+        private String location;
+        
+        private String city;
+        private String district;
+        private String country = "Uganda";
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class LoginRequest {
+        @Email(message = "Invalid email format")
+        @NotBlank(message = "Email is required")
+        private String email;
+        
+        @NotBlank(message = "Password is required")
+        private String password;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class AuthResponse {
+        private User user;
+        private Tokens tokens;
+        private String message;
+
+        @Data
+        @Builder
+        @NoArgsConstructor
+        @AllArgsConstructor
+        public static class Tokens {
+            private String accessToken;
+            private String refreshToken;
+            private int expiresIn;
+            private String tokenType;
+        }
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class PasswordResetRequest {
+        @Email(message = "Invalid email format")
+        @NotBlank(message = "Email is required")
+        private String email;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class PasswordChangeRequest {
+        @NotBlank(message = "Current password is required")
+        private String currentPassword;
+        
+        @NotBlank(message = "New password is required")
+        private String newPassword;
+        
+        @NotBlank(message = "Confirm password is required")
+        private String confirmPassword;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class EmailVerificationRequest {
+        @NotBlank(message = "User ID is required")
+        private Long userId;
+        
+        @NotBlank(message = "Verification token is required")
+        private String token;
+    }
+
+
+}
