@@ -67,9 +67,13 @@ public class AuthService implements UserDetailsService {
     }
 
     public AuthResponse register(RegisterRequest request) {
-        // Validate passwords match
-        if (!request.getPassword().equals(request.getPassword())) {
-            throw new IllegalArgumentException("Passwords do not match");
+        // Validate required fields are present
+        if (request.getPhoneNumber() == null || request.getPhoneNumber().trim().isEmpty()) {
+            throw new IllegalArgumentException("Phone number is required");
+        }
+        
+        if (request.getLocation() == null || request.getLocation().trim().isEmpty()) {
+            throw new IllegalArgumentException("Location is required");
         }
 
         // Check if user already exists
