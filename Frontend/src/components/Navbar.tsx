@@ -63,6 +63,12 @@ const Navbar: React.FC = () => {
             >
               About
             </Link>
+            <Link 
+              to="/app/business" 
+              className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
+            >
+              Business Portal
+            </Link>
           </div>
 
           {/* Desktop Auth Section */}
@@ -110,6 +116,7 @@ const Navbar: React.FC = () => {
                       >
                         Profile
                       </Link>
+
                       <Link
                         to="/app/settings"
                         className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
@@ -181,6 +188,13 @@ const Navbar: React.FC = () => {
               >
                 About
               </Link>
+              <Link
+                to="/app/business"
+                className="block py-2 text-white/90 hover:text-yellow-300 transition-colors font-medium"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Business Portal
+              </Link>
               
               <div className="border-t border-white/20 pt-4 mt-4">
                 {isAuthenticated && user ? (
@@ -201,6 +215,7 @@ const Navbar: React.FC = () => {
                     >
                       Profile
                     </Link>
+
                     <Link
                       to="/app/settings"
                       className="block py-2 text-white/90 hover:text-yellow-300"

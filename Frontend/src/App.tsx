@@ -152,6 +152,31 @@ const LazyHelpPage = () => (
   </Suspense>
 );
 
+// Lazy-loaded B2B page components
+const LazyBusinessPortal = lazy(() => import('./pages/BusinessPortal'));
+const LazyPartnerRegistration = lazy(() => import('./pages/PartnerRegistration'));
+const LazySettings = lazy(() => import('./pages/Settings'));
+
+
+
+const LazyBusinessPortalWrapper = () => (
+  <Suspense fallback={<FullPageLoading text="Loading Business Portal..." />}>
+    <LazyBusinessPortal />
+  </Suspense>
+);
+
+const LazyPartnerRegistrationWrapper = () => (
+  <Suspense fallback={<FullPageLoading text="Loading Partner Registration..." />}>
+    <LazyPartnerRegistration />
+  </Suspense>
+);
+
+const LazySettingsWrapper = () => (
+  <Suspense fallback={<FullPageLoading text="Loading Settings..." />}>
+    <LazySettings />
+  </Suspense>
+);
+
 function App() {
   return (
     <ErrorBoundary
@@ -190,10 +215,17 @@ function App() {
                       {/* Protected routes */}
                       <Route path="post-ad" element={<LazyPostAd />} />
                       <Route path="profile" element={<LazyProfile />} />
+                      <Route path="settings" element={<LazySettingsWrapper />} />
                       
                       {/* New pages */}
                       <Route path="chatbot" element={<LazyChatbotPage />} />
                       <Route path="help" element={<LazyHelpPage />} />
+                      
+                      {/* B2B Business Portal - Consolidated */}
+                      <Route path="business" element={<LazyBusinessPortalWrapper />} />
+                      
+                      {/* Partner Registration */}
+                      <Route path="partner-registration" element={<LazyPartnerRegistrationWrapper />} />
                       
                       {/* Redirect old home route */}
                       <Route path="*" element={<RedirectToHome />} />

@@ -188,7 +188,7 @@ export const useNavigationService = () => {
 export const NavigationUtils = {
   // Check if user can access a route
   canAccessRoute: (route: string, isAuthenticated: boolean): boolean => {
-    const publicRoutes = ['/app/home', '/app/categories', '/app/search', '/app/about', '/app/login', '/app/register'];
+    const publicRoutes = ['/app/home', '/app/categories', '/app/search', '/app/about', '/app/business', '/app/login', '/app/register'];
     const authRoutes = ['/app/profile', '/app/post-ad', '/app/settings'];
     
     if (publicRoutes.includes(route)) return true;
@@ -206,6 +206,7 @@ export const NavigationUtils = {
       'category': 'Category',
       'search': 'Search',
       'profile': 'Profile',
+      'settings': 'Settings',
       'post-ad': 'Post Ad',
       'about': 'About',
       'chatbot': 'AI Chat',

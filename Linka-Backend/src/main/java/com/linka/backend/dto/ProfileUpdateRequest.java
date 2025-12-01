@@ -32,4 +32,13 @@ public class ProfileUpdateRequest {
     
     private String city;
     private String district;
+    
+    // Explicit getters for compatibility
+    public String getFirstName() { return firstName; }
+    public String getLastName() { return lastName; }
+    public String getEmail() { return email; }
+    public String getPhoneNumber() { return phoneNumber; }
+    public String getLocation() { return location; }
+    public String getCity() { return city; }
+    public String getDistrict() { return district; }
 }

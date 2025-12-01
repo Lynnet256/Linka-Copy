@@ -72,7 +72,7 @@ public class SecurityConfig {
             "X-CSRF-Token",
             "Cache-Control"
         ));
-        configuration.setAllowCredentials(false); // Set to false since CSRF is disabled
+        configuration.setAllowCredentials(true); // Enable credentials for frontend authentication
         configuration.setExposedHeaders(Arrays.asList("Authorization", "Content-Disposition", "X-CSRF-Token"));
         
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

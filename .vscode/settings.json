@@ -17,5 +17,6 @@
   "terminal.integrated.shell.windows": "powershell.exe",
   "terminal.integrated.shellArgs.windows": [
     "-NoProfile"
-  ]
+  ],
+  "java.compile.nullAnalysis.mode": "automatic"
 }

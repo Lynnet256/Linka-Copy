@@ -39,6 +39,17 @@ public class AuthDtos {
         private String city;
         private String district;
         private String country = "Uganda";
+        
+        // Explicit getters for compatibility
+        public String getFirstName() { return firstName; }
+        public String getLastName() { return lastName; }
+        public String getEmail() { return email; }
+        public String getPhoneNumber() { return phoneNumber; }
+        public String getPassword() { return password; }
+        public String getLocation() { return location; }
+        public String getCity() { return city; }
+        public String getDistrict() { return district; }
+        public String getCountry() { return country; }
     }
 
     @Data
@@ -52,12 +63,15 @@ public class AuthDtos {
         
         @NotBlank(message = "Password is required")
         private String password;
+        
+        // Explicit getters for compatibility
+        public String getEmail() { return email; }
+        public String getPassword() { return password; }
     }
 
     @Data
     @Builder
     @NoArgsConstructor
-    @AllArgsConstructor
     public static class AuthResponse {
         private User user;
         private Tokens tokens;
@@ -66,12 +80,26 @@ public class AuthDtos {
         @Data
         @Builder
         @NoArgsConstructor
-        @AllArgsConstructor
         public static class Tokens {
             private String accessToken;
             private String refreshToken;
             private int expiresIn;
             private String tokenType;
+            
+            // Constructor for backward compatibility
+            public Tokens(String accessToken, String refreshToken, int expiresIn, String tokenType) {
+                this.accessToken = accessToken;
+                this.refreshToken = refreshToken;
+                this.expiresIn = expiresIn;
+                this.tokenType = tokenType;
+            }
+        }
+        
+        // Constructor for backward compatibility
+        public AuthResponse(User user, Tokens tokens, String message) {
+            this.user = user;
+            this.tokens = tokens;
+            this.message = message;
         }
     }
 
@@ -83,6 +111,9 @@ public class AuthDtos {
         @Email(message = "Invalid email format")
         @NotBlank(message = "Email is required")
         private String email;
+        
+        // Explicit getters for compatibility
+        public String getEmail() { return email; }
     }
 
     @Data
@@ -98,6 +129,11 @@ public class AuthDtos {
         
         @NotBlank(message = "Confirm password is required")
         private String confirmPassword;
+        
+        // Explicit getters for compatibility
+        public String getCurrentPassword() { return currentPassword; }
+        public String getNewPassword() { return newPassword; }
+        public String getConfirmPassword() { return confirmPassword; }
     }
 
     @Data
@@ -110,6 +146,10 @@ public class AuthDtos {
         
         @NotBlank(message = "Verification token is required")
         private String token;
+        
+        // Explicit getters for compatibility
+        public Long getUserId() { return userId; }
+        public String getToken() { return token; }
     }
 
 

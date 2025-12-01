@@ -72,7 +72,12 @@ export default function ListingDetail() {
   };
 
   const getImageUrl = (imageName: string) => {
-    return `${import.meta.env.VITE_UPLOAD_BASE_URL}/listings/${listing?.id}/${imageName}`;
+    // If imageName is already a full URL, use it directly
+    if (imageName.startsWith('http://') || imageName.startsWith('https://')) {
+      return imageName;
+    }
+    // Otherwise, construct the upload URL
+    return `${import.meta.env.VITE_UPLOAD_BASE_URL || '/api/uploads'}/listings/${listing?.id}/${imageName}`;
   };
 
   const getAllImages = () => {

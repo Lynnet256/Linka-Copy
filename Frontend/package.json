@@ -14,7 +14,10 @@
     "preview": "vite preview --port 4173 --host 0.0.0.0",
     "test": "jest",
     "type-check": "tsc --noEmit",
-    "start": "npm run preview"
+    "start": "npm run preview",
+    "mock-api": "node mock-api.cjs",
+    "dev:full": "concurrently \"npm run mock-api\" \"npm run dev\"",
+    "mock-api:install": "npm install cors express --save-dev"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

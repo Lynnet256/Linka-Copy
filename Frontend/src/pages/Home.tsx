@@ -197,14 +197,19 @@ export default function Home() {
       </section>
 
       {/* Featured Listings */}
-      <section className="py-16">
+      <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-12">
-            <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">Featured Listings</h2>
-              <p className="text-gray-600">Hand-picked items from our community</p>
+          <div className="text-center mb-12">
+            <div className="flex items-center justify-center mb-4">
+              <div className="bg-gradient-to-r from-blue-500 to-purple-600 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                <TrendingUp className="text-white" size={24} />
+              </div>
+              <div>
+                <h2 className="text-4xl font-bold text-gray-900 mb-2">Featured Listings</h2>
+                <p className="text-gray-600 text-lg">Hand-picked premium items from our trusted community</p>
+              </div>
             </div>
-            <TrendingUp className="text-blue-600" size={32} />
+            <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto rounded-full"></div>
           </div>
 
           {featuredLoading ? (
@@ -226,12 +231,17 @@ export default function Home() {
       {/* Latest Listings */}
       <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-12">
-            <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">Latest Listings</h2>
-              <p className="text-gray-600">Recently posted items from our sellers</p>
+          <div className="text-center mb-12">
+            <div className="flex items-center justify-center mb-4">
+              <div className="bg-gradient-to-r from-green-500 to-teal-600 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                <Clock className="text-white" size={24} />
+              </div>
+              <div>
+                <h2 className="text-4xl font-bold text-gray-900 mb-2">Latest Listings</h2>
+                <p className="text-gray-600 text-lg">Fresh items posted by our active community members</p>
+              </div>
             </div>
-            <Clock className="text-green-600" size={32} />
+            <div className="w-24 h-1 bg-gradient-to-r from-green-500 to-teal-600 mx-auto rounded-full"></div>
           </div>
 
           {latestLoading ? (

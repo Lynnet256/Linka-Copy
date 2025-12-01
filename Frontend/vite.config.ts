@@ -12,7 +12,20 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // proxy disabled to use direct API calls to mock server
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+        secure: false,
+        logLevel: 'debug',
+        onError: (err, req, res) => {
+          console.error(`[Vite Proxy] Error connecting to backend: ${err.message}`);
+        },
+        onProxyReq: (proxyReq, req, res) => {
+          console.log(`[Vite Proxy] ${req.method} ${req.url} -> http://localhost:3001${req.url}`);
+        }
+      }
+    }
   },
   build: {
     outDir: 'dist',

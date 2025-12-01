@@ -20,7 +20,7 @@ public class WebConfig {
                 registry.addMapping("/api/**")
                         .allowedOrigins(allowedOrigins.split(","))
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                        .allowedHeaders("*")
+                        .allowedHeaders("Content-Type", "Authorization", "X-Requested-With", "X-API-Key", "X-CSRF-Token", "X-Request-ID", "Accept")
                         .allowCredentials(true);
             }
         };

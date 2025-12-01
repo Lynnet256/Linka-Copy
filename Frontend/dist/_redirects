@@ -1,1 +1,5 @@
+# Netlify SPA routing
 /*    /index.html   200
+
+# API proxy (if needed for development)
+# /api/*  https://your-backend.railway.app/api/:splat  200

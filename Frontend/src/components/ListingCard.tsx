@@ -29,12 +29,23 @@ export default function ListingCard({ listing, onFavorite, isFavorited }: Listin
 
   const getImageUrl = () => {
     if (listing.mainImage) {
-      return `${import.meta.env.VITE_UPLOAD_BASE_URL}/listings/${listing.id}/${listing.mainImage}`;
+      // If mainImage is already a full URL, use it directly
+      if (listing.mainImage.startsWith('http://') || listing.mainImage.startsWith('https://')) {
+        return listing.mainImage;
+      }
+      // Otherwise, construct the upload URL
+      return `${import.meta.env.VITE_UPLOAD_BASE_URL || '/api/uploads'}/listings/${listing.id}/${listing.mainImage}`;
     }
     if (listing.imageUrls && listing.imageUrls.length > 0) {
-      return `${import.meta.env.VITE_UPLOAD_BASE_URL}/listings/${listing.id}/${listing.imageUrls[0]}`;
+      const firstImage = listing.imageUrls[0];
+      // If first image is already a full URL, use it directly
+      if (firstImage.startsWith('http://') || firstImage.startsWith('https://')) {
+        return firstImage;
+      }
+      // Otherwise, construct the upload URL
+      return `${import.meta.env.VITE_UPLOAD_BASE_URL || '/api/uploads'}/listings/${listing.id}/${firstImage}`;
     }
-    return '/placeholder-image.jpg'; // Fallback image
+    return 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop&crop=center'; // Fallback image
   };
 
   const getConditionColor = (condition: string) => {
@@ -84,7 +95,7 @@ export default function ListingCard({ listing, onFavorite, isFavorited }: Listin
             alt={listing.title}
             className="w-full h-48 object-cover"
             onError={(e) => {
-              (e.target as HTMLImageElement).src = '/placeholder-image.jpg';
+              (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop&crop=center';
             }}
           />
           

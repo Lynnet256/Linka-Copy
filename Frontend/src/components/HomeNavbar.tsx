@@ -45,29 +45,33 @@ const HomeNavbar: React.FC = () => {
             LinkA
           </Link>
 
-          {/* Desktop Navigation - Hidden on home page for cleaner look */}
-          {!isHomePage && (
-            <div className="hidden md:flex space-x-6">
-              <Link 
-                to="/app/categories" 
-                className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
-              >
-                Categories
-              </Link>
-              <Link 
-                to="/app/search" 
-                className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
-              >
-                Search
-              </Link>
-              <Link 
-                to="/app/about" 
-                className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
-              >
-                About
-              </Link>
-            </div>
-          )}
+          {/* Desktop Navigation - Visible on all pages */}
+          <div className="hidden md:flex space-x-6">
+            <Link 
+              to="/app/categories" 
+              className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
+            >
+              Categories
+            </Link>
+            <Link 
+              to="/app/search" 
+              className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
+            >
+              Search
+            </Link>
+            <Link 
+              to="/app/about" 
+              className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
+            >
+              About
+            </Link>
+            <Link 
+              to="/app/business" 
+              className="text-white/90 hover:text-yellow-300 transition-colors font-medium"
+            >
+              Business Portal
+            </Link>
+          </div>
 
           {/* Desktop Auth Section */}
           <div className="hidden md:flex items-center space-x-4">
@@ -182,6 +186,13 @@ const HomeNavbar: React.FC = () => {
                 onClick={() => setIsMenuOpen(false)}
               >
                 About
+              </Link>
+              <Link
+                to="/app/business"
+                className="block py-2 text-white/90 hover:text-yellow-300 transition-colors font-medium"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Business Portal
               </Link>
               
               <div className="border-t border-white/20 pt-4 mt-4">
