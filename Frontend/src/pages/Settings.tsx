@@ -24,7 +24,10 @@ import {
   Settings as SettingsIcon,
   Smartphone,
   Palette,
-  Languages
+  Languages,
+  ChevronLeft,
+  ChevronRight,
+  Menu
 } from 'lucide-react';
 
 interface UserSettings {
@@ -72,6 +75,20 @@ const Settings: React.FC = () => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [saveMessage, setSaveMessage] = useState({ type: '', message: '' });
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect mobile screen size
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
+    };
+    
+    checkIsMobile();
+    window.addEventListener('resize', checkIsMobile);
+    
+    return () => window.removeEventListener('resize', checkIsMobile);
+  }, []);
 
   const [settings, setSettings] = useState<UserSettings>({
     firstName: user?.firstName || '',
@@ -104,6 +121,29 @@ const Settings: React.FC = () => {
     { id: 'preferences', label: 'Preferences', icon: SettingsIcon },
     { id: 'data', label: 'Data & Export', icon: Download }
   ];
+
+  // Get current tab index for mobile navigation
+  const currentTabIndex = tabs.findIndex(tab => tab.id === activeTab);
+  
+  const goToNextTab = () => {
+    const nextIndex = (currentTabIndex + 1) % tabs.length;
+    setActiveTab(tabs[nextIndex].id);
+  };
+  
+  const goToPreviousTab = () => {
+    const prevIndex = currentTabIndex === 0 ? tabs.length - 1 : currentTabIndex - 1;
+    setActiveTab(tabs[prevIndex].id);
+  };
+
+  const handleTabChange = (tabId: string) => {
+    setActiveTab(tabId);
+    setIsMobileMenuOpen(false);
+    
+    // Simulate haptic feedback on mobile
+    if (isMobile && 'vibrate' in navigator) {
+      navigator.vibrate(10);
+    }
+  };
 
   useEffect(() => {
     // Load user settings from localStorage or API
@@ -217,45 +257,52 @@ const Settings: React.FC = () => {
 
   const renderProfileTab = () => (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+      {/* Mobile-friendly grid layout */}
+      <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
+        <div className={`${!isMobile ? '' : 'touch-manipulation'}`}>
+          <label className="block text-sm font-medium text-gray-700 mb-2 min-h-[24px]">First Name</label>
           <Input
             type="text"
             value={settings.firstName}
             onChange={(e) => handleInputChange('firstName', e.target.value)}
             placeholder="Enter your first name"
+            className={`${isMobile ? 'h-12 text-base' : ''} transition-all duration-200 focus:scale-[1.02]`}
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+        <div className={`${!isMobile ? '' : 'touch-manipulation'}`}>
+          <label className="block text-sm font-medium text-gray-700 mb-2 min-h-[24px]">Last Name</label>
           <Input
             type="text"
             value={settings.lastName}
             onChange={(e) => handleInputChange('lastName', e.target.value)}
             placeholder="Enter your last name"
+            className={`${isMobile ? 'h-12 text-base' : ''} transition-all duration-200 focus:scale-[1.02]`}
           />
         </div>
       </div>
       
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+      <div className="touch-manipulation">
+        <label className="block text-sm font-medium text-gray-700 mb-2 min-h-[24px]">Email</label>
         <Input
           type="email"
           value={settings.email}
           disabled
-          className="bg-gray-50"
+          className={`${isMobile ? 'h-12 text-base bg-gray-50' : 'bg-gray-50'} cursor-not-allowed`}
         />
-        <p className="text-xs text-gray-500 mt-1">Email cannot be changed. Contact support if needed.</p>
+        <p className="text-xs text-gray-500 mt-2 flex items-center">
+          <AlertTriangle size={12} className="mr-1" />
+          Email cannot be changed. Contact support if needed.
+        </p>
       </div>
       
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+      <div className="touch-manipulation">
+        <label className="block text-sm font-medium text-gray-700 mb-2 min-h-[24px]">Phone Number</label>
         <Input
           type="tel"
           value={settings.phone}
           onChange={(e) => handleInputChange('phone', e.target.value)}
           placeholder="Enter your phone number"
+          className={`${isMobile ? 'h-12 text-base' : ''} transition-all duration-200 focus:scale-[1.02]`}
         />
       </div>
     </div>
@@ -264,64 +311,69 @@ const Settings: React.FC = () => {
   const renderSecurityTab = () => (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Change Password</h3>
+        <h3 className={`text-lg font-semibold text-gray-900 mb-4 ${isMobile ? 'text-base' : 'text-lg'}`}>
+          Change Password
+        </h3>
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
+          <div className="touch-manipulation">
+            <label className="block text-sm font-medium text-gray-700 mb-2 min-h-[24px]">Current Password</label>
             <div className="relative">
               <Input
                 type={showPasswords.current ? 'text' : 'password'}
                 value={settings.currentPassword}
                 onChange={(e) => handleInputChange('currentPassword', e.target.value)}
                 placeholder="Enter current password"
-                className="pr-10"
+                className={`${isMobile ? 'h-12 text-base pr-12' : 'pr-10'} transition-all duration-200`}
               />
               <button
                 type="button"
-                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                className={`absolute inset-y-0 right-0 flex items-center ${isMobile ? 'pr-4' : 'pr-3'} touch-manipulation hover:bg-gray-100 rounded-r-md transition-colors`}
                 onClick={() => setShowPasswords(prev => ({ ...prev, current: !prev.current }))}
+                aria-label={showPasswords.current ? 'Hide password' : 'Show password'}
               >
-                {showPasswords.current ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPasswords.current ? <EyeOff size={isMobile ? 20 : 16} /> : <Eye size={isMobile ? 20 : 16} />}
               </button>
             </div>
           </div>
           
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+          <div className="touch-manipulation">
+            <label className="block text-sm font-medium text-gray-700 mb-2 min-h-[24px]">New Password</label>
             <div className="relative">
               <Input
                 type={showPasswords.new ? 'text' : 'password'}
                 value={settings.newPassword}
                 onChange={(e) => handleInputChange('newPassword', e.target.value)}
                 placeholder="Enter new password"
-                className="pr-10"
+                className={`${isMobile ? 'h-12 text-base pr-12' : 'pr-10'} transition-all duration-200`}
               />
               <button
                 type="button"
-                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                className={`absolute inset-y-0 right-0 flex items-center ${isMobile ? 'pr-4' : 'pr-3'} touch-manipulation hover:bg-gray-100 rounded-r-md transition-colors`}
                 onClick={() => setShowPasswords(prev => ({ ...prev, new: !prev.new }))}
+                aria-label={showPasswords.new ? 'Hide password' : 'Show password'}
               >
-                {showPasswords.new ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPasswords.new ? <EyeOff size={isMobile ? 20 : 16} /> : <Eye size={isMobile ? 20 : 16} />}
               </button>
             </div>
           </div>
           
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
+          <div className="touch-manipulation">
+            <label className="block text-sm font-medium text-gray-700 mb-2 min-h-[24px]">Confirm New Password</label>
             <div className="relative">
               <Input
                 type={showPasswords.confirm ? 'text' : 'password'}
                 value={settings.confirmPassword}
                 onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
                 placeholder="Confirm new password"
-                className="pr-10"
+                className={`${isMobile ? 'h-12 text-base pr-12' : 'pr-10'} transition-all duration-200`}
               />
               <button
                 type="button"
-                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                className={`absolute inset-y-0 right-0 flex items-center ${isMobile ? 'pr-4' : 'pr-3'} touch-manipulation hover:bg-gray-100 rounded-r-md transition-colors`}
                 onClick={() => setShowPasswords(prev => ({ ...prev, confirm: !prev.confirm }))}
+                aria-label={showPasswords.confirm ? 'Hide password' : 'Show password'}
               >
-                {showPasswords.confirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPasswords.confirm ? <EyeOff size={isMobile ? 20 : 16} /> : <Eye size={isMobile ? 20 : 16} />}
               </button>
             </div>
           </div>
@@ -329,9 +381,9 @@ const Settings: React.FC = () => {
           <Button 
             onClick={handlePasswordChange}
             disabled={!settings.currentPassword || !settings.newPassword || !settings.confirmPassword}
-            className="w-full md:w-auto"
+            className={`w-full ${isMobile ? 'h-12 text-base' : ''} touch-manipulation transition-all duration-200 active:scale-[0.98]`}
           >
-            <Lock className="mr-2" size={16} />
+            <Lock className={`${isMobile ? 'mr-3' : 'mr-2'}`} size={isMobile ? 20 : 16} />
             Update Password
           </Button>
         </div>

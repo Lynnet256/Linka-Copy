@@ -196,6 +196,14 @@ const Navbar: React.FC = () => {
                 Business Portal
               </Link>
               
+              <Link
+                to="/app/settings"
+                className="block py-2 text-white/90 hover:text-yellow-300"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Settings
+              </Link>
+              
               <div className="border-t border-white/20 pt-4 mt-4">
                 {isAuthenticated && user ? (
                   <>
@@ -214,14 +222,6 @@ const Navbar: React.FC = () => {
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Profile
-                    </Link>
-
-                    <Link
-                      to="/app/settings"
-                      className="block py-2 text-white/90 hover:text-yellow-300"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      Settings
                     </Link>
                     <button
                       onClick={() => {
