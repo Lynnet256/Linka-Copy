@@ -22,6 +22,7 @@ interface AuthContextType extends AuthState {
   register: (userData: any) => Promise<void>;
   logout: () => void;
   clearError: () => void;
+  updateProfile: (data: any) => Promise<AuthUser>;
 }
 
 interface ProtectedRouteProps {
@@ -152,7 +153,32 @@ export function AuthProvider({ children }: AuthProviderProps) {
     dispatch({ type: 'CLEAR_ERROR' });
   }, []);
 
-  const contextValue: AuthContextType = { ...state, login, register, logout, clearError };
+  const updateProfile = useCallback(async (userData: any): Promise<AuthUser> => {
+    try {
+      // Map form data to API format
+      const profileData = {
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        phone: userData.phoneNumber, // Map phoneNumber to phone
+        location: userData.location ? {
+          district: userData.district || '',
+          city: userData.city || ''
+        } : undefined,
+      };
+
+      const updatedUser = await authService.updateProfile(profileData);
+      
+      // Update local state with the updated user
+      dispatch({ type: 'AUTH_SUCCESS', payload: updatedUser });
+      
+      return updatedUser;
+    } catch (error: any) {
+      dispatch({ type: 'AUTH_FAILURE', payload: error.message });
+      throw error;
+    }
+  }, []);
+
+  const contextValue: AuthContextType = { ...state, login, register, logout, clearError, updateProfile };
 
   return React.createElement(AuthContext.Provider, { value: contextValue }, children);
 }
