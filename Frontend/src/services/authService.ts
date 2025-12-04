@@ -1,4 +1,5 @@
 import apiClient, { storeTokens, getStoredTokens, storeUserData, getStoredUserData, clearTokens, type AuthTokens, type AuthUser } from './api';
+import { generateSafeUUID } from '../utils/safeUUID';
 
 // Login request/response types
 interface LoginRequest {
@@ -108,14 +109,14 @@ class AuthService {
     this.deviceId = this.generateDeviceId();
   }
 
-  // Generate unique device ID for tracking
+  // Use safe UUID generation with comprehensive fallback system
+  private generateUUID(): string {
+    return generateSafeUUID();
+  }
+
+  // Generate unique device ID for tracking using safe UUID generation
   private generateDeviceId(): string {
-    let deviceId = localStorage.getItem('linka_device_id');
-    if (!deviceId) {
-      deviceId = crypto.randomUUID();
-      localStorage.setItem('linka_device_id', deviceId);
-    }
-    return deviceId;
+    return generateSafeUUID();
   }
 
   // Get device information for security tracking

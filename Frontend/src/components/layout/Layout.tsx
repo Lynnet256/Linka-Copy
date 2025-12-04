@@ -2,7 +2,7 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import Navbar from '../Navbar';
 import HomeNavbar from '../HomeNavbar';
-import BottomNavbar from '@/components/BottomNavbar';
+import BottomNavbar from '../BottomNavbar';
 import Footer from '../Footer';
 
 interface LayoutProps {

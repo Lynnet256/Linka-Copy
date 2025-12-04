@@ -1,10 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { User, Edit, Save, X, Plus, Eye, MessageCircle } from 'lucide-react';
+import { 
+  User, 
+  Edit, 
+  Save, 
+  X, 
+  Plus, 
+  Eye, 
+  MessageCircle, 
+  Shield, 
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  MapPin,
+  Phone,
+  Mail,
+  Calendar,
+  Activity,
+  Settings,
+  Lock,
+  Key,
+  Bell,
+  Camera,
+  Upload,
+  Download
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { ProtectedRoute } from '../contexts/AuthContext';
 import { listingService, Listing } from '../services/listingService';

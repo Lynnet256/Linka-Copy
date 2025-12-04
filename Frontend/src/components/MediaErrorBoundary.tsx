@@ -24,6 +24,12 @@ export class MediaErrorBoundary extends Component<MediaErrorBoundaryProps, Media
       return { hasMediaError: true, error };
     }
     
+    // Check if it's a React Router context error (which we should not catch)
+    if (error.message && (error.message.includes('useContext') || error.message.includes('Cannot read properties of null'))) {
+      // Re-throw React Router errors as they need to be handled at the Router level
+      throw error;
+    }
+    
     // Re-throw if not a media-related error
     throw error;
   }

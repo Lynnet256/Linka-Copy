@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useReducer, ReactNode, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import authService from '../services/authService';
 import { AuthUser } from '../services/api';
 
@@ -31,6 +32,7 @@ interface ProtectedRouteProps {
 export function ProtectedRoute(props: ProtectedRouteProps) {
   const { children, requiredAuth = true } = props;
   const { isAuthenticated, isLoading } = useAuth();
+  const navigate = useNavigate();
   
   if (isLoading) {
     return React.createElement('div', { className: 'flex items-center justify-center min-h-screen' },
@@ -45,7 +47,7 @@ export function ProtectedRoute(props: ProtectedRouteProps) {
         React.createElement('p', { className: 'text-gray-600 mb-6' }, 'You need to be logged in to access this page.'),
         React.createElement('button', {
           className: 'bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition-colors',
-          onClick: () => window.location.href = '/login'
+          onClick: () => navigate('/login')
         }, 'Login')
       )
     );
@@ -123,15 +125,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Check if user is already authenticated on mount
   useEffect(() => {
     const initializeAuth = async () => {
-      if (authService.isAuthenticated()) {
-        try {
-          const user = authService.getStoredUser();
-          if (user) {
-            dispatch({ type: 'AUTH_SUCCESS', payload: user });
+      try {
+        if (authService.isAuthenticated()) {
+          try {
+            const user = authService.getStoredUser();
+            if (user) {
+              dispatch({ type: 'AUTH_SUCCESS', payload: user });
+            }
+          } catch (error) {
+            // Invalid stored tokens, clear them
+            authService.logout();
           }
-        } catch (error) {
-          // Invalid stored tokens, clear them
-          authService.logout();
+        }
+      } catch (error) {
+        // Silently ignore auth initialization errors in development
+        if (import.meta.env.DEV) {
+          console.debug('Auth initialization error suppressed:', error);
         }
       }
     };

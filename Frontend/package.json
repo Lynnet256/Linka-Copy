@@ -8,6 +8,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "dev": "vite",
+    "dev:android": "vite --host 0.0.0.0 --port 5176",
     "build": "vite build",
     "build-with-check": "tsc --noEmit && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
@@ -15,6 +16,8 @@
     "test": "jest",
     "type-check": "tsc --noEmit",
     "start": "npm run preview",
+    "android": "npm run dev:android",
+    "android:launch": "chmod +x android-launch.sh && ./android-launch.sh",
     "mock-api": "node mock-api.cjs",
     "dev:full": "concurrently \"npm run mock-api\" \"npm run dev\"",
     "mock-api:install": "npm install cors express --save-dev"
@@ -44,6 +47,7 @@
     "react-router-dom": "^6.26.2",
     "tailwind-merge": "^2.5.2",
     "tailwindcss-animate": "^1.0.7",
+    "uuid": "^13.0.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {

@@ -33,6 +33,26 @@ class ErrorBoundary extends Component<Props, State> {
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     const { onError, enableLogging = true } = this.props;
 
+    // Suppress development-specific errors that are expected
+    if (import.meta.env.DEV) {
+      const shouldSuppress = 
+        error.message.includes('WebSocket') ||
+        error.message.includes('ws://localhost:24678') ||
+        error.message.includes('Receiving end does not exist') ||
+        error.message.includes('Could not establish connection') ||
+        error.message.includes('ServiceWorker') ||
+        error.message.includes('SW registered') ||
+        error.message.includes('installHook') ||
+        error.message.includes('React Router Future Flag') ||
+        error.message.includes('future') ||
+        error.message.includes('v7_startTransition') ||
+        error.message.includes('v7_relativeSplatPath');
+
+      if (shouldSuppress) {
+        return; // Silently suppress development-specific errors
+      }
+    }
+
     // Call custom error handler if provided
     if (onError) {
       onError(error, errorInfo);

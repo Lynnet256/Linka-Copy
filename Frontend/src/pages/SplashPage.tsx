@@ -11,7 +11,7 @@ export default function SplashPage({ duration = 3000 }: SplashPageProps) {
   useEffect(() => {
     // Navigate to home after shorter duration for simple logo display
     const timer = setTimeout(() => {
-      navigate('/app/home');
+      navigate('/home');
     }, duration);
 
     return () => {

@@ -1,52 +1,37 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import path from 'path'
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
   server: {
-    port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3001',
-        changeOrigin: true,
-        secure: false,
-        logLevel: 'debug',
-        onError: (err, req, res) => {
-          console.error(`[Vite Proxy] Error connecting to backend: ${err.message}`);
-        },
-        onProxyReq: (proxyReq, req, res) => {
-          console.log(`[Vite Proxy] ${req.method} ${req.url} -> http://localhost:3001${req.url}`);
-        }
-      }
-    }
+    port: 5176,
+    host: true,
+    strictPort: true,
+    // HTTPS will be handled by the proxy/middleware if needed
   },
   build: {
     outDir: 'dist',
-    sourcemap: false, // Disable sourcemaps for production
+    sourcemap: false,
     minify: 'terser',
+    target: 'es2015',
     rollupOptions: {
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom'],
-          router: ['react-router-dom'],
-          ui: ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu']
+          router: ['react-router-dom']
         }
       }
     }
   },
   preview: {
-    port: process.env.PORT ? parseInt(process.env.PORT) : 4173,
-    host: true, // Bind to all interfaces for Railway
+    port: 4173,
+    host: true,
   },
   define: {
-    // Ensure proper environment variable handling
     __DEV__: JSON.stringify(false),
+  },
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'react-router-dom']
   }
 })
