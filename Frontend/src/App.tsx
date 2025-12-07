@@ -1,7 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import SplashPage from './pages/SplashPage';
+import SplashScreen from './components/ui/SplashScreen';
+import ProfilePage from './pages/ProfilePage';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import PostAd from './pages/PostAd';
+import VideosPage from './pages/VideosPage';
+import ChatPage from './pages/ChatPage';
+import ChatbotPage from './pages/ChatbotPage';
+import { ProtectedRoute } from './contexts/AuthContext';
+import EnterpriseBottomNavbar from './components/EnterpriseBottomNavbar';
 
 // Simple, working components first
 const Home: React.FC = () => (
@@ -112,58 +122,9 @@ const About: React.FC = () => (
   </div>
 );
 
-const PostAd: React.FC = () => (
-  <div className="min-h-screen bg-gray-50 pb-20">
-    <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">Post an Ad</h1>
-      <div className="bg-white rounded-lg shadow-sm p-8">
-        <form className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Title</label>
-            <input
-              type="text"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter item title"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <textarea
-              rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Describe your item"
-            ></textarea>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Price (UGX)</label>
-            <input
-              type="number"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="0"
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700"
-          >
-            Post Ad
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-);
 
-const Profile: React.FC = () => (
-  <div className="min-h-screen bg-gray-50 pb-20">
-    <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">Profile</h1>
-      <div className="bg-white rounded-lg shadow-sm p-8">
-        <p className="text-gray-600">User profile and account settings would be displayed here.</p>
-      </div>
-    </div>
-  </div>
-);
+
+
 
 const Settings: React.FC = () => (
   <div className="min-h-screen bg-gray-50 pb-20">
@@ -187,289 +148,25 @@ const HelpPage: React.FC = () => (
   </div>
 );
 
-const Login: React.FC = () => (
-  <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-    <div className="bg-white p-8 rounded-lg shadow-sm w-full max-w-md">
-      <h2 className="text-2xl font-bold text-center mb-6">Sign In</h2>
-      <form className="space-y-4">
-        <input
-          type="email"
-          placeholder="Email"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <button
-          type="submit"
-          className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700"
-        >
-          Sign In
-        </button>
-      </form>
-      <div className="text-center mt-4">
-        <Link to="/register" className="text-blue-600 hover:text-blue-500">
-          Don't have an account? Sign up
-        </Link>
-      </div>
-    </div>
-  </div>
-);
 
-const Register: React.FC = () => (
-  <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-    <div className="bg-white p-8 rounded-lg shadow-sm w-full max-w-md">
-      <h2 className="text-2xl font-bold text-center mb-6">Sign Up</h2>
-      <form className="space-y-4">
-        <input
-          type="text"
-          placeholder="First Name"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          type="text"
-          placeholder="Last Name"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <button
-          type="submit"
-          className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700"
-        >
-          Sign Up
-        </button>
-      </form>
-      <div className="text-center mt-4">
-        <Link to="/login" className="text-blue-600 hover:text-blue-500">
-          Already have an account? Sign in
-        </Link>
-      </div>
-    </div>
-  </div>
-);
 
-// Enterprise-grade bottom navigation with Home, Post, Profile tabs
+
+
+// Enterprise Bottom Navigation Bar - Enhanced with comprehensive features
 const BottomNavbar: React.FC = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuth();
-  const [showPostModal, setShowPostModal] = useState(false);
-
-  const navItems = [
-    {
-      path: '/home',
-      label: 'Home',
-      icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-        </svg>
-      ),
-      requiresAuth: false
-    },
-    {
-      path: '/post-ad',
-      label: 'Post',
-      icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-        </svg>
-      ),
-      requiresAuth: false,
-      action: 'modal' // Special action for Post button
-    },
-    {
-      path: '/profile',
-      label: 'Profile',
-      icon: (
-        isAuthenticated && user ? (
-          <div className="w-6 h-6 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
-            <span className="text-xs font-semibold text-white">
-              {user.firstName?.charAt(0) || 'U'}
-            </span>
-          </div>
-        ) : (
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-        )
-      ),
-      requiresAuth: false
-    }
-  ];
-
-  const handleItemClick = (item: any) => {
-    if (item.action === 'modal') {
-      setShowPostModal(true);
-      return;
-    }
-    
-    navigate(item.path);
-  };
-
-  // Post Modal Component
-  const PostModal = () => {
-    const [postData, setPostData] = useState({
-      title: '',
-      description: '',
-      price: '',
-      category: '',
-      condition: 'new'
-    });
-
-    const handleSubmit = (e: React.FormEvent) => {
-      e.preventDefault();
-      // Handle post submission logic here
-      console.log('Post data:', postData);
-      setShowPostModal(false);
-      navigate('/post-ad');
-    };
-
-    if (!showPostModal) return null;
-
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
-        <div className="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
-          <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-gray-900">Quick Post</h2>
-              <button
-                onClick={() => setShowPostModal(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
-                <input
-                  type="text"
-                  required
-                  value={postData.title}
-                  onChange={(e) => setPostData({...postData, title: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="What are you selling?"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Price (UGX)</label>
-                <input
-                  type="number"
-                  required
-                  value={postData.price}
-                  onChange={(e) => setPostData({...postData, price: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="0"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <textarea
-                  rows={3}
-                  value={postData.description}
-                  onChange={(e) => setPostData({...postData, description: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Describe your item..."
-                />
-              </div>
-              
-              <div className="flex space-x-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowPostModal(false)}
-                  className="flex-1 px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                >
-                  Quick Post
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   return (
-    <>
-      {/* Mobile Bottom Navbar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
-        <div 
-          className="flex justify-around items-center py-3 backdrop-blur-md border-t border-white/20"
-          style={{
-            background: 'linear-gradient(135deg, rgba(75, 14, 30, 0.95), rgba(108, 31, 47, 0.95))'
-          }}
-        >
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.path || 
-              (item.path === '/home' && location.pathname === '/');
-            const isDisabled = item.requiresAuth && !isAuthenticated;
-
-            return (
-              <button
-                key={item.path}
-                onClick={() => handleItemClick(item)}
-                disabled={isDisabled}
-                className={`
-                  flex flex-col items-center justify-center py-2 px-3 rounded-lg transition-all duration-200 min-h-[3rem]
-                  ${item.action === 'modal' 
-                    ? 'bg-yellow-500 text-red-900 hover:bg-yellow-400 transform hover:scale-105 shadow-lg border-2 border-yellow-300' 
-                    : isActive && !isDisabled 
-                    ? 'bg-white/20 text-white shadow-lg' 
-                    : isDisabled
-                    ? 'text-gray-400 cursor-not-allowed'
-                    : 'text-white/80 hover:text-white hover:bg-white/10'
-                  }
-                `}
-              >
-                <div className="mb-1 flex items-center justify-center">
-                  {typeof item.icon === 'string' ? (
-                    <span className={`text-xl ${item.action === 'modal' ? 'text-2xl' : ''}`}>
-                      {item.icon}
-                    </span>
-                  ) : (
-                    item.icon
-                  )}
-                </div>
-                <span className="text-xs font-medium">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      
-      {/* Post Modal */}
-      <PostModal />
-    </>
+    <EnterpriseBottomNavbar
+      showLabels={true}
+      enableDeepLinking={true}
+      enablePerformanceOptimization={true}
+    />
   );
 };
 
 // Enhanced top navigation component with app title, notification bell, and search icon
 const TopNavbar: React.FC = () => {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [showNotifications, setShowNotifications] = React.useState(false);
-  const navigate = useNavigate();
   
   // Mock notifications for demo
   const notifications = [
@@ -605,31 +302,23 @@ const TopNavbar: React.FC = () => {
             
             {/* User Profile Icon/Avatar */}
             <Link
-              to={isAuthenticated ? "/profile" : "/login"}
+              to="/profile"
               className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all duration-200"
               aria-label="Profile"
             >
-              {isAuthenticated && user ? (
-                <div className="w-5 h-5 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
-                  <span className="text-xs font-semibold text-white">
-                    {user.firstName?.charAt(0) || 'U'}
-                  </span>
-                </div>
-              ) : (
-                <svg 
-                  className="w-5 h-5" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    strokeWidth={2} 
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" 
-                  />
-                </svg>
-              )}
+              <svg 
+                className="w-5 h-5" 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round" 
+                  strokeWidth={2} 
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" 
+                />
+              </svg>
             </Link>
           </div>
         </div>
@@ -674,10 +363,7 @@ const DesktopNavbar: React.FC = () => (
           <Link to="/login" className="text-gray-700 hover:text-blue-600 px-3 py-2 text-sm font-medium">
             Login
           </Link>
-          <Link 
-            to="/register"
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700"
-          >
+          <Link to="/register" className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
             Sign Up
           </Link>
         </div>
@@ -688,7 +374,6 @@ const DesktopNavbar: React.FC = () => (
 
 // Enhanced Layout component with responsive design
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { goBack, previousPath } = useBackButtonNavigation();
   const location = useLocation();
   
   // Check if current device is mobile
@@ -716,7 +401,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       {/* Top Navbar - Mobile only */}
       <TopNavbar />
       
-      {/* Main Content with responsive padding */}
+      {/* Main Content with responsive padding - Adjusted for expanded navbar */}
       <main className={`
         transition-all duration-300 ease-in-out
         ${isMobile ? 'pb-20 pt-0' : 'pb-0 pt-16'} 
@@ -728,26 +413,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       {/* Enhanced Bottom Navigation - Mobile only */}
       <BottomNavbar />
       
-      {/* Mobile-specific UI enhancements */}
-      {isMobile && isMainTab && (
-        <div className="fixed bottom-24 left-0 right-0 flex justify-center z-30 pointer-events-none">
-          <div className="bg-black/10 backdrop-blur-sm rounded-full px-4 py-2">
-            <div className="flex items-center space-x-2 text-white text-sm">
-              {previousPath && mainTabs.includes(previousPath) && (
-                <button
-                  onClick={goBack}
-                  className="flex items-center space-x-1 hover:bg-white/20 rounded-full px-3 py-1 transition-colors pointer-events-auto"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                  </svg>
-                  <span>Back</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+
     </div>
   );
 };
@@ -765,62 +431,25 @@ const NotFound: React.FC = () => (
   </div>
 );
 
-// Custom hook for back button navigation
-const useBackButtonNavigation = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [previousPath, setPreviousPath] = React.useState<string | null>(null);
-  
-  // Track navigation history
-  React.useEffect(() => {
-    const currentPath = location.pathname;
-    
-    // Skip tracking for certain routes
-    const skipTracking = ['/splash', '/login', '/register', '/404'];
-    if (skipTracking.includes(currentPath)) return;
-    
-    setPreviousPath(prev => prev === currentPath ? prev : currentPath);
-  }, [location.pathname]);
-  
-  // Handle browser back button
-  React.useEffect(() => {
-    const handlePopState = (event: PopStateEvent) => {
-      // Custom back button handling for mobile tabs
-      const mainTabs = ['/home', '/post-ad', '/profile'];
-      
-      if (mainTabs.includes(location.pathname) && previousPath) {
-        // If we're on a main tab and have a previous tab, go back to previous tab
-        event.preventDefault();
-        navigate(previousPath, { replace: true });
-      } else if (mainTabs.includes(location.pathname)) {
-        // If we're on the first main tab, navigate to the splash screen
-        event.preventDefault();
-        navigate('/splash', { replace: true });
-      }
-      // Otherwise, let the browser handle it normally
-    };
-    
-    window.addEventListener('popstate', handlePopState);
-    
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-    };
-  }, [navigate, location.pathname, previousPath]);
-  
-  const goBack = React.useCallback(() => {
-    if (previousPath) {
-      navigate(previousPath, { replace: true });
-    } else {
-      navigate('/splash', { replace: true });
-    }
-  }, [navigate, previousPath]);
-  
-  return { goBack, previousPath, currentPath: location.pathname };
-};
 
 // Main App Component
 function App() {
   const [hasError, setHasError] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
+  const [appReady, setAppReady] = useState(false);
+  const { isAuthenticated, isLoading } = useAuth();
+
+  // Mark app as ready when auth loading completes
+  useEffect(() => {
+    if (!isLoading) {
+      setAppReady(true);
+    }
+  }, [isLoading]);
+
+  // Handle splash screen completion
+  const handleSplashComplete = () => {
+    setShowSplash(false);
+  };
 
   // Error boundary for the entire app
   if (hasError) {
@@ -857,17 +486,26 @@ function App() {
     );
   }
 
-
-
   try {
     return (
-      <Router>
-        <Routes>
-          {/* Root route - redirect to home */}
-          <Route path="/" element={<Navigate to="/home" replace />} />
-          
-          {/* Splash page */}
-          <Route path="/splash" element={<SplashPage />} />
+      <>
+        {/* Splash Screen - shows on startup and page reloads */}
+        {showSplash && (
+          <SplashScreen
+            minDuration={2000}
+            isAppLoaded={appReady}
+            onLoadComplete={handleSplashComplete}
+            loadingMessage="Loading LinkA..."
+          />
+        )}
+        
+        <Router>
+          <Routes>
+            {/* Root route - redirect to home */}
+            <Route path="/" element={<Navigate to="/home" replace />} />
+            
+            {/* Legacy React splash page for fallback */}
+            <Route path="/splash-react" element={<SplashPage />} />
           
           {/* Auth routes */}
           <Route path="/login" element={<Login />} />
@@ -899,15 +537,19 @@ function App() {
           } />
           
           <Route path="/post-ad" element={
-            <Layout>
-              <PostAd />
-            </Layout>
+            <ProtectedRoute requiredAuth={true}>
+              <Layout>
+                <PostAd />
+              </Layout>
+            </ProtectedRoute>
           } />
           
           <Route path="/profile" element={
-            <Layout>
-              <Profile />
-            </Layout>
+            <ProtectedRoute requiredAuth={true}>
+              <Layout>
+                <ProfilePage />
+              </Layout>
+            </ProtectedRoute>
           } />
           
           <Route path="/settings" element={
@@ -922,10 +564,27 @@ function App() {
             </Layout>
           } />
           
+          {/* Videos page - TikTok-style video feed */}
+          <Route path="/videos" element={
+            <VideosPage />
+          } />
+          
+          {/* Chat page - WhatsApp-style group chat */}
+          <Route path="/chat" element={
+            <ProtectedRoute requiredAuth={true}>
+              <ChatPage />
+            </ProtectedRoute>
+          } />
+          
+          {/* Chatbot page - AI assistant */}
+          <Route path="/chatbot" element={<ChatbotPage />} />
+          <Route path="/app/chatbot" element={<ChatbotPage />} />
+          
           {/* 404 route */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
+      </>
     );
   } catch (error) {
     console.error('App render error:', error);

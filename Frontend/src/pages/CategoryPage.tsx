@@ -4,7 +4,7 @@ import { useQuery } from 'react-query';
 import { Link as RouterLink } from 'react-router-dom';
 import { ChevronDown, Filter, ArrowLeft } from 'lucide-react';
 import { listingService, Listing, ListingSearchParams } from '../services/listingService';
-import { categoryService, Category } from '../services/categoryService';
+import { enhancedCategoryService, Category } from '../services/enhancedCategoryService';
 import ListingGrid from '../components/ListingGrid';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
@@ -21,7 +21,7 @@ export default function CategoryPage() {
   // Fetch category details
   const { data: category, isLoading: categoryLoading } = useQuery(
     ['category', slug],
-    () => categoryService.getCategoryBySlug(slug!),
+    () => enhancedCategoryService.getCategoryBySlug(slug!),
     {
       enabled: !!slug,
       onError: () => {

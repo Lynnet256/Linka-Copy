@@ -51,10 +51,18 @@ public class InputValidationService {
         Arrays.asList("jpg", "jpeg", "png", "webp", "gif")
     );
 
+    // Allowed video extensions
+    private static final Set<String> ALLOWED_VIDEO_EXTENSIONS = new HashSet<>(
+        Arrays.asList("mp4", "avi", "mov", "wmv", "flv", "webm", "mkv", "3gp")
+    );
+
     // Dangerous file extensions
     private static final Set<String> DANGEROUS_EXTENSIONS = new HashSet<>(
         Arrays.asList("exe", "bat", "cmd", "com", "pif", "scr", "vbs", "js", "jar", "sh", "php", "asp", "jsp")
     );
+
+    // Video content validation patterns
+    private static final Pattern VIDEO_DURATION_PATTERN = Pattern.compile("^(\\d{1,2}):([0-5]\\d):([0-5]\\d)$|^(\\d{1,2}):([0-5]\\d)$");
 
     // Maximum lengths for different fields
     private static final int MAX_EMAIL_LENGTH = 255;
@@ -62,7 +70,11 @@ public class InputValidationService {
     private static final int MAX_NAME_LENGTH = 100;
     private static final int MAX_DESCRIPTION_LENGTH = 2000;
     private static final int MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+    private static final int MAX_VIDEO_FILE_SIZE = 500 * 1024 * 1024; // 500MB
     private static final int MAX_FILENAME_LENGTH = 255;
+    private static final int MAX_VIDEO_TITLE_LENGTH = 200;
+    private static final int MAX_VIDEO_DESCRIPTION_LENGTH = 2000;
+    private static final int MAX_DURATION_SECONDS = 300; // 5 minutes maximum
 
     /**
      * Validate and sanitize email address
@@ -290,6 +302,166 @@ public class InputValidationService {
         } catch (NumberFormatException e) {
             return ValidationResult.error("Invalid price format");
         }
+    }
+    /**
+     * Validate video file upload
+     */
+    public ValidationResult<FileValidationResult> validateVideoFileUpload(String originalFilename, long fileSize) {
+        if (originalFilename == null || originalFilename.trim().isEmpty()) {
+            return ValidationResult.error("Filename is required");
+        }
+
+        // Check file size for video (larger limit)
+        if (fileSize > MAX_VIDEO_FILE_SIZE) {
+            return ValidationResult.error("Video file size exceeds maximum limit of 500MB");
+        }
+
+        if (fileSize <= 0) {
+            return ValidationResult.error("Invalid file size");
+        }
+
+        // Extract file extension
+        String extension = getFileExtension(originalFilename).toLowerCase();
+        
+        if (extension.isEmpty()) {
+            return ValidationResult.error("Video must have an extension");
+        }
+
+        // Check if extension is dangerous
+        if (DANGEROUS_EXTENSIONS.contains(extension)) {
+            return ValidationResult.error("File type not allowed");
+        }
+
+        // Check if it's an allowed video type
+        if (!ALLOWED_VIDEO_EXTENSIONS.contains(extension)) {
+            return ValidationResult.error("Only video files are allowed: " + String.join(", ", ALLOWED_VIDEO_EXTENSIONS));
+        }
+
+        // Sanitize filename
+        String sanitizedFilename = sanitizeFilename(originalFilename);
+        
+        if (sanitizedFilename.length() > MAX_FILENAME_LENGTH) {
+            return ValidationResult.error("Filename is too long");
+        }
+
+        // Check for XSS in filename
+        if (containsXSS(originalFilename)) {
+            return ValidationResult.error("Filename contains potentially malicious content");
+        }
+
+        FileValidationResult result = new FileValidationResult(sanitizedFilename, extension, fileSize);
+        return ValidationResult.success(result);
+    }
+
+    /**
+     * Validate video title
+     */
+    public ValidationResult<String> validateVideoTitle(String title) {
+        if (title == null || title.trim().isEmpty()) {
+            return ValidationResult.error("Video title is required");
+        }
+
+        title = title.trim();
+
+        if (title.length() > MAX_VIDEO_TITLE_LENGTH) {
+            return ValidationResult.error("Video title is too long (maximum " + MAX_VIDEO_TITLE_LENGTH + " characters)");
+        }
+
+        if (containsXSS(title) || containsSQLInjection(title)) {
+            return ValidationResult.error("Video title contains potentially malicious content");
+        }
+
+        return ValidationResult.success(sanitizeString(title));
+    }
+
+    /**
+     * Validate video description
+     */
+    public ValidationResult<String> validateVideoDescription(String description) {
+        if (description == null) {
+            return ValidationResult.success(""); // Allow empty descriptions
+        }
+
+        if (description.length() > MAX_VIDEO_DESCRIPTION_LENGTH) {
+            return ValidationResult.error("Video description is too long (maximum " + MAX_VIDEO_DESCRIPTION_LENGTH + " characters)");
+        }
+
+        if (containsXSS(description) || containsSQLInjection(description)) {
+            return ValidationResult.error("Video description contains potentially malicious content");
+        }
+
+        return ValidationResult.success(sanitizeString(description));
+    }
+
+    /**
+     * Validate video tags
+     */
+    public ValidationResult<Set<String>> validateVideoTags(String tagsString) {
+        if (tagsString == null || tagsString.trim().isEmpty()) {
+            return ValidationResult.success(new HashSet<>()); // Allow empty tags
+        }
+
+        String[] tags = tagsString.split(",");
+        Set<String> validTags = new HashSet<>();
+        
+        for (String tag : tags) {
+            tag = tag.trim().toLowerCase();
+            
+            if (tag.length() == 0) continue;
+            
+            if (tag.length() > 50) {
+                return ValidationResult.error("Tag '" + tag + "' is too long (maximum 50 characters)");
+            }
+            
+            if (containsXSS(tag) || containsSQLInjection(tag)) {
+                return ValidationResult.error("Tag '" + tag + "' contains potentially malicious content");
+            }
+            
+            // Only allow alphanumeric characters and hyphens
+            if (!tag.matches("^[a-z0-9-]+$")) {
+                return ValidationResult.error("Tag '" + tag + "' contains invalid characters");
+            }
+            
+            validTags.add(tag);
+        }
+        
+        if (validTags.size() > 10) {
+            return ValidationResult.error("Maximum 10 tags allowed");
+        }
+        
+        return ValidationResult.success(validTags);
+    }
+
+    /**
+     * Validate video duration (in seconds)
+     */
+    public ValidationResult<Integer> validateVideoDuration(int durationSeconds) {
+        if (durationSeconds <= 0) {
+            return ValidationResult.error("Video duration must be greater than 0");
+        }
+        
+        if (durationSeconds > MAX_DURATION_SECONDS) {
+            return ValidationResult.error("Video duration exceeds maximum limit of " + (MAX_DURATION_SECONDS / 60) + " minutes");
+        }
+        
+        return ValidationResult.success(durationSeconds);
+    }
+
+    /**
+     * Validate video visibility settings
+     */
+    public ValidationResult<String> validateVideoVisibility(String visibility) {
+        if (visibility == null || visibility.trim().isEmpty()) {
+            return ValidationResult.error("Video visibility is required");
+        }
+        
+        visibility = visibility.toLowerCase().trim();
+        
+        if (!visibility.equals("public") && !visibility.equals("private") && !visibility.equals("unlisted")) {
+            return ValidationResult.error("Invalid visibility setting. Must be: public, private, or unlisted");
+        }
+        
+        return ValidationResult.success(visibility);
     }
 
     /**

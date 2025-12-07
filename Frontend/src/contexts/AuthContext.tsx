@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useReducer, ReactNode, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAppDispatch } from '../store/store';
+import { initializeProfileFromAuth } from '../store/slices/profileSlice';
 import authService from '../services/authService';
 import { AuthUser } from '../services/api';
 
@@ -89,28 +91,33 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [state, dispatch] = useReducer(authReducer, initialState);
+  const appDispatch = useAppDispatch();
 
   const login = useCallback(async (email: string, password: string): Promise<void> => {
     try {
       dispatch({ type: 'AUTH_START' });
       const { user } = await authService.login({ email, password });
       dispatch({ type: 'AUTH_SUCCESS', payload: user });
+      // Initialize profile data in Redux store
+      appDispatch(initializeProfileFromAuth(user));
     } catch (error: any) {
       dispatch({ type: 'AUTH_FAILURE', payload: error.message });
       throw error;
     }
-  }, []);
+  }, [appDispatch]);
 
   const register = useCallback(async (userData: any): Promise<void> => {
     try {
       dispatch({ type: 'AUTH_START' });
       const { user } = await authService.register(userData);
       dispatch({ type: 'AUTH_SUCCESS', payload: user });
+      // Initialize profile data in Redux store
+      appDispatch(initializeProfileFromAuth(user));
     } catch (error: any) {
       dispatch({ type: 'AUTH_FAILURE', payload: error.message });
       throw error;
     }
-  }, []);
+  }, [appDispatch]);
 
   const logout = useCallback(async (): Promise<void> => {
     try {
@@ -132,6 +139,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
             const user = authService.getStoredUser();
             if (user) {
               dispatch({ type: 'AUTH_SUCCESS', payload: user });
+              // Initialize profile data in Redux store
+              appDispatch(initializeProfileFromAuth(user));
             }
           } catch (error) {
             // Invalid stored tokens, clear them
@@ -147,7 +156,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
     
     initializeAuth();
-  }, []);
+  }, [appDispatch]);
 
   const clearError = useCallback((): void => {
     dispatch({ type: 'CLEAR_ERROR' });

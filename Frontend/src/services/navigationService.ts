@@ -10,6 +10,12 @@ export interface NavigationConfig {
   onError?: (error: Error) => void;
 }
 
+export interface NavigationWithErrorHandlingConfig extends NavigationConfig {
+  onBeforeNavigate?: () => Promise<boolean> | boolean;
+  onSuccess?: () => void;
+  onError?: (error: Error) => void;
+}
+
 export interface NavigationResult {
   success: boolean;
   message?: string;
@@ -172,6 +178,46 @@ export class NavigationService {
   requiresAuth(): boolean {
     const protectedRoutes = ['/app/profile', '/app/post-ad', '/app/settings'];
     return protectedRoutes.includes(this.location.pathname);
+  }
+
+  // Enhanced navigation with comprehensive error handling
+  async navigateWithErrorHandling(path: string, config?: NavigationWithErrorHandlingConfig): Promise<NavigationResult> {
+    try {
+      // Execute before navigation callback
+      if (config?.onBeforeNavigate) {
+        const shouldProceed = await config.onBeforeNavigate();
+        if (!shouldProceed) {
+          return { 
+            success: false, 
+            message: 'Navigation cancelled by onBeforeNavigate callback' 
+          };
+        }
+      }
+
+      // Perform navigation
+      this.navigate(path);
+      
+      // Execute success callback
+      config?.onSuccess?.();
+      
+      return { 
+        success: true, 
+        message: `Successfully navigated to ${path}`,
+        data: { path }
+      };
+      
+    } catch (error) {
+      const navError = error as Error;
+      
+      // Execute error callback
+      config?.onError?.(navError);
+      
+      return { 
+        success: false, 
+        message: `Navigation failed: ${navError.message}`,
+        error: navError
+      };
+    }
   }
 }
 

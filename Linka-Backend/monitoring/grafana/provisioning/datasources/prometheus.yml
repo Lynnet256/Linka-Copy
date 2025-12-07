@@ -1,0 +1,2 @@
+# Prometheus datasource for Linka Platform monitoring
+# Configuration will be managed via Grafana UI or environment variables

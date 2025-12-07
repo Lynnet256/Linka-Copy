@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Search as SearchIcon, Filter, X, ChevronDown } from 'lucide-react';
 import { listingService, Listing, ListingSearchParams } from '../services/listingService';
-import { categoryService, Category } from '../services/categoryService';
+import { enhancedCategoryService, Category } from '../services/enhancedCategoryService';
 import ListingGrid from '../components/ListingGrid';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
@@ -49,7 +49,7 @@ export default function Search() {
   // Load categories
   const { data: categories = [] } = useQuery(
     'categories',
-    () => categoryService.getActiveCategories()
+    () => enhancedCategoryService.getActiveCategories().then(result => result.categories)
   );
 
   // Build search parameters

@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -14,6 +13,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,10 +32,6 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-
-
-
-
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(12);
@@ -43,10 +39,15 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        // Enable CSRF protection for production
         http
-            .csrf(csrf -> csrf.disable())  // Disable CSRF for development
+            .csrf(csrf -> csrf
+                .ignoringRequestMatchers("/api/csrf/**", "/api/auth/**", "/actuator/**")  // Skip CSRF for public endpoints
+            )
             .authorizeHttpRequests(authz -> authz
-                .anyRequest().permitAll()  // Allow all requests for testing
+                .requestMatchers(HttpMethod.GET, "/**").permitAll()  // Allow GET requests
+                .requestMatchers("/api/csrf/**", "/api/auth/**", "/actuator/**").permitAll()  // Allow public endpoints
+                .anyRequest().authenticated()  // Require authentication for other requests
             );
 
         return http.build();
@@ -56,7 +57,6 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         
-        // Get allowed origins from environment variable or use defaults
         String allowedOrigins = System.getenv().getOrDefault("CORS_ORIGINS", 
             "http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174");
         
@@ -72,7 +72,7 @@ public class SecurityConfig {
             "X-CSRF-Token",
             "Cache-Control"
         ));
-        configuration.setAllowCredentials(true); // Enable credentials for frontend authentication
+        configuration.setAllowCredentials(true);
         configuration.setExposedHeaders(Arrays.asList("Authorization", "Content-Disposition", "X-CSRF-Token"));
         
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

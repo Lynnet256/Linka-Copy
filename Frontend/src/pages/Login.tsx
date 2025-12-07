@@ -130,13 +130,32 @@ const Login: React.FC = () => {
     const deviceTrusted = localStorage.getItem(`linka_trusted_${deviceId}`) === 'true';
     const lastLogin = localStorage.getItem('linka_last_login');
     const loginAttempts = parseInt(localStorage.getItem('linka_login_attempts') || '0');
-    const isLocked = localStorage.getItem('linka_account_locked') === 'true';
-    const lockoutRemaining = parseInt(localStorage.getItem('linka_lockout_remaining') || '0');
+    
+    // Check if lockout has expired (15 minutes = 900000ms)
+    const lockoutTimestamp = localStorage.getItem('linka_lockout_timestamp');
+    let isLocked = localStorage.getItem('linka_account_locked') === 'true';
+    let lockoutRemaining = 0;
+    
+    if (isLocked && lockoutTimestamp) {
+      const lockoutTime = parseInt(lockoutTimestamp);
+      const elapsedMinutes = (Date.now() - lockoutTime) / 60000;
+      
+      if (elapsedMinutes >= 15) {
+        // Lockout has expired, clear it
+        isLocked = false;
+        localStorage.removeItem('linka_account_locked');
+        localStorage.removeItem('linka_lockout_timestamp');
+        localStorage.removeItem('linka_lockout_remaining');
+        localStorage.setItem('linka_login_attempts', '0');
+      } else {
+        lockoutRemaining = Math.ceil(15 - elapsedMinutes);
+      }
+    }
 
     setSecurityContext({
       deviceId,
       deviceTrusted,
-      loginAttempts,
+      loginAttempts: isLocked ? loginAttempts : Math.min(loginAttempts, 4), // Reset if unlocked
       isLocked,
       lockoutRemaining,
       suspiciousActivity: loginAttempts > 3,
@@ -309,6 +328,7 @@ const Login: React.FC = () => {
       
       if (attempts >= 5) {
         localStorage.setItem('linka_account_locked', 'true');
+        localStorage.setItem('linka_lockout_timestamp', Date.now().toString());
         localStorage.setItem('linka_lockout_remaining', '15'); // 15 minutes
         setError('root', { 
           message: 'Too many failed attempts. Account locked for 15 minutes.' 

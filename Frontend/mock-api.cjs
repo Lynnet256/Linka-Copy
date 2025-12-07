@@ -228,6 +228,68 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
+// Auth endpoints
+app.get('/api/auth/me', (req, res) => {
+  res.json({ 
+    id: 1, 
+    firstName: 'John', 
+    lastName: 'Doe', 
+    email: 'john@example.com',
+    userType: 'INDIVIDUAL',
+    status: 'ACTIVE',
+    createdAt: new Date().toISOString(),
+    lastLogin: new Date().toISOString()
+  });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const { email, password } = req.body;
+  
+  // Mock user database
+  const mockUsers = {
+    'admin@linka.com': { password: 'admin123', userType: 'ADMIN', firstName: 'Admin', lastName: 'User' },
+    'john@example.com': { password: 'password123', userType: 'BUYER', firstName: 'John', lastName: 'Doe' },
+    'jane@example.com': { password: 'password123', userType: 'SELLER', firstName: 'Jane', lastName: 'Smith' }
+  };
+  
+  const user = mockUsers[email];
+  
+  if (!user || user.password !== password) {
+    return res.status(401).json({ 
+      message: 'Invalid email or password',
+      timestamp: new Date().toISOString(),
+      path: '/api/auth/login'
+    });
+  }
+  
+  res.json({ 
+    tokens: {
+      accessToken: 'mock-access-token-' + Date.now(),
+      refreshToken: 'mock-refresh-token-' + Date.now(),
+      expiresIn: 3600,
+      tokenType: 'Bearer'
+    },
+    user: {
+      id: 1, 
+      firstName: user.firstName, 
+      lastName: user.lastName, 
+      email: email,
+      userType: user.userType,
+      emailVerified: true,
+      phoneNumber: '+256700000000',
+      location: 'Kampala',
+      city: 'Kampala',
+      district: 'Kampala',
+      status: 'ACTIVE',
+      phoneVerified: true,
+      lastLogin: new Date().toISOString(),
+      createdAt: '2024-01-01T00:00:00Z',
+      updatedAt: new Date().toISOString()
+    },
+    message: 'Login successful'
+  });
+});
+
 // Start server
 app.listen(PORT, () => {
   console.log(`🚀 Mock API server running on http://localhost:${PORT}`);
@@ -240,6 +302,8 @@ app.listen(PORT, () => {
   console.log(`   GET /api/listings?page=0&size=20`);
   console.log(`   GET /api/listings/search?q=search_term`);
   console.log(`   GET /api/health`);
+  console.log(`   GET /api/auth/me`);
+  console.log(`   POST /api/auth/login`);
 });
 
 module.exports = app;

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkA - Loading</title>
+    <meta name="description" content="LinkA - Connecting communities, empowering growth">
+    
+    <!-- Preload critical resources for performance -->
+    <link rel="preload" href="/app/home" as="document" crossorigin>
+    
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Main container with will-change for GPU acceleration */
+        .splash-container {
+            height: 100vh;
+            background: #4b0e1e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            will-change: transform;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Logo container with responsive sizing */
+        .logo-container {
+            background: #4b0e1e;
+            border-radius: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            animation: logoFadeIn 0.8s ease-out;
+            will-change: transform, opacity;
+        }
+
+        /* Desktop sizing */
+        @media (min-width: 769px) {
+            .logo-container {
+                width: 320px;
+                height: 320px;
+            }
+        }
+
+        /* Tablet sizing */
+        @media (max-width: 768px) and (min-width: 481px) {
+            .logo-container {
+                width: 240px;
+                height: 240px;
+            }
+        }
+
+        /* Mobile sizing */
+        @media (max-width: 480px) {
+            .logo-container {
+                width: 200px;
+                height: 200px;
+            }
+        }
+
+        /* Link shape with gradient and pulsing animation */
+        .link-shape {
+            position: absolute;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #f9a825, #ff6f00);
+            transform: rotate(45deg);
+            animation: logoPulse 2s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        /* Desktop link shape sizing */
+        @media (min-width: 769px) {
+            .link-shape {
+                width: 240px;
+                height: 240px;
+            }
+        }
+
+        /* Tablet link shape sizing */
+        @media (max-width: 768px) and (min-width: 481px) {
+            .link-shape {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        /* Mobile link shape sizing */
+        @media (max-width: 480px) {
+            .link-shape {
+                width: 150px;
+                height: 150px;
+            }
+        }
+
+        /* Overlay shape */
+        .link-overlay {
+            position: absolute;
+            border-radius: 35px;
+            background: white;
+            transform: rotate(-45deg);
+        }
+
+        /* Desktop overlay sizing */
+        @media (min-width: 769px) {
+            .link-overlay {
+                width: 140px;
+                height: 140px;
+            }
+        }
+
+        /* Tablet overlay sizing */
+        @media (max-width: 768px) and (min-width: 481px) {
+            .link-overlay {
+                width: 105px;
+                height: 105px;
+            }
+        }
+
+        /* Mobile overlay sizing */
+        @media (max-width: 480px) {
+            .link-overlay {
+                width: 88px;
+                height: 88px;
+            }
+        }
+
+        /* Logo title with responsive font sizing */
+        .logo-title {
+            position: absolute;
+            font-weight: 700;
+            color: #4b0e1e;
+            letter-spacing: -2px;
+            text-align: center;
+            z-index: 10;
+            animation: titleGlow 3s ease-in-out infinite;
+            will-change: text-shadow;
+        }
+
+        /* Desktop font size */
+        @media (min-width: 769px) {
+            .logo-title {
+                font-size: 42px;
+            }
+        }
+
+        /* Tablet font size */
+        @media (max-width: 768px) and (min-width: 481px) {
+            .logo-title {
+                font-size: 32px;
+            }
+        }
+
+        /* Mobile font size */
+        @media (max-width: 480px) {
+            .logo-title {
+                font-size: 28px;
+            }
+        }
+
+        /* Keyframe animations optimized for GPU acceleration */
+        @keyframes logoFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes logoPulse {
+            0% {
+                transform: rotate(45deg) scale(1);
+            }
+            50% {
+                transform: rotate(45deg) scale(1.05);
+            }
+            100% {
+                transform: rotate(45deg) scale(1);
+            }
+        }
+
+        @keyframes titleGlow {
+            0% {
+                text-shadow: 0 0 8px rgba(75, 14, 30, 0.4);
+            }
+            50% {
+                text-shadow: 0 0 20px rgba(75, 14, 30, 0.7);
+            }
+            100% {
+                text-shadow: 0 0 8px rgba(75, 14, 30, 0.4);
+            }
+        }
+
+        /* Accessibility: Respect user's motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            .logo-container,
+            .link-shape,
+            .logo-title {
+                animation: none;
+            }
+            
+            .link-shape {
+                transform: rotate(45deg);
+            }
+            
+            .link-overlay {
+                transform: rotate(-45deg);
+            }
+        }
+
+        /* Loading indicator for better UX */
+        .loading-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.7;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            .logo-title {
+                color: #ffffff;
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main splash container -->
+    <div class="splash-container" role="main" aria-label="LinkA loading screen">
+        <!-- Logo container with accessibility -->
+        <div class="logo-container" role="img" aria-label="LinkA logo">
+            <!-- Link shape -->
+            <div class="link-shape" aria-hidden="true"></div>
+            
+            <!-- Overlay shape -->
+            <div class="link-overlay" aria-hidden="true"></div>
+            
+            <!-- Logo title -->
+            <div class="logo-title">LinkA</div>
+        </div>
+        
+        <!-- Loading indicator -->
+        <div class="loading-indicator" aria-live="polite">
+            Loading your experience...
+        </div>
+    </div>
+
+    <script>
+        // Performance-optimized redirect handling
+        (function() {
+            'use strict';
+            
+            // Store redirect timer
+            let redirectTimer = null;
+            const REDIRECT_DELAY = 3000;
+            const TARGET_URL = '/app/home';
+            
+            // Function to perform redirect with error handling
+            function performRedirect() {
+                try {
+                    // Use requestAnimationFrame for smooth transition
+                    requestAnimationFrame(function() {
+                        // Try modern navigation first
+                        if (typeof window.location.assign === 'function') {
+                            window.location.assign(TARGET_URL);
+                        } else {
+                            // Fallback for older browsers
+                            window.location.href = TARGET_URL;
+                        }
+                    });
+                } catch (error) {
+                    console.warn('Navigation error:', error);
+                    // Fallback navigation
+                    window.location.replace(TARGET_URL);
+                }
+            }
+            
+            // Set up redirect timer
+            function setupRedirect() {
+                redirectTimer = setTimeout(performRedirect, REDIRECT_DELAY);
+            }
+            
+            // Clear timer on page unload to prevent memory leaks
+            function cleanup() {
+                if (redirectTimer) {
+                    clearTimeout(redirectTimer);
+                    redirectTimer = null;
+                }
+            }
+            
+            // Performance monitoring
+            function measurePerformance() {
+                if ('performance' in window && 'now' in window.performance) {
+                    const loadTime = performance.now();
+                    console.log('Splash screen loaded in:', Math.round(loadTime), 'ms');
+                }
+            }
+            
+            // Initialize when DOM is ready
+            function init() {
+                measurePerformance();
+                setupRedirect();
+                
+                // Add visibility change listener for better mobile experience
+                document.addEventListener('visibilitychange', function() {
+                    if (!document.hidden && redirectTimer) {
+                        // Page became visible again, ensure redirect still happens
+                        clearTimeout(redirectTimer);
+                        setupRedirect();
+                    }
+                });
+                
+                // Preload the target page for faster navigation
+                const link = document.createElement('link');
+                link.rel = 'prefetch';
+                link.href = TARGET_URL;
+                document.head.appendChild(link);
+            }
+            
+            // Event listeners
+            window.addEventListener('beforeunload', cleanup);
+            window.addEventListener('pagehide', cleanup);
+            document.addEventListener('DOMContentLoaded', init);
+            
+            // Fallback for immediate execution if DOM is already ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+            
+        })();
+        
+        // Additional Chrome-specific optimizations
+        (function() {
+            'use strict';
+            
+            // Force hardware acceleration for better performance
+            if ('serviceWorker' in navigator) {
+                // Register a minimal service worker for caching if needed
+                navigator.serviceWorker.ready.then(function(registration) {
+                    console.log('Service Worker ready for caching optimizations');
+                }).catch(function(error) {
+                    // Silent fail for non-critical service worker
+                });
+            }
+            
+            // Optimize for Chrome's rendering pipeline
+            const splashContainer = document.querySelector('.splash-container');
+            if (splashContainer) {
+                // Force layer creation for better performance
+                splashContainer.style.transform = 'translateZ(0)';
+                splashContainer.style.backfaceVisibility = 'hidden';
+                splashContainer.style.perspective = '1000px';
+            }
+            
+        })();
+    </script>
+</body>
+</html>

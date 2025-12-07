@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MessageCircle, Send, Bot, User } from 'lucide-react';
+import { Send, Bot, User } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 
 interface Message {

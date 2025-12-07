@@ -1,8 +1,10 @@
 import { StrictMode, Component } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './NewApp.tsx'
+import { Provider } from 'react-redux'
+import App from './App.tsx'
 import { AuthProvider } from './contexts/AuthContext'
 import { AppStateProvider } from './contexts/AppStateContext'
+import { store } from './store/store'
 import './index.css'
 
 // Error boundary component
@@ -65,11 +67,13 @@ try {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <ErrorBoundary>
-        <AuthProvider>
-          <AppStateProvider>
-            <App />
-          </AppStateProvider>
-        </AuthProvider>
+        <Provider store={store}>
+          <AuthProvider>
+            <AppStateProvider>
+              <App />
+            </AppStateProvider>
+          </AuthProvider>
+        </Provider>
       </ErrorBoundary>
     </StrictMode>,
   );

@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link as RouterLink } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { Heart, MapPin, Eye, MessageCircle, Phone, Share2, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { listingService, Listing } from '../services/listingService';
-import { categoryService } from '../services/categoryService';
+import { enhancedCategoryService } from '../services/enhancedCategoryService';
 import { useAuth } from '../contexts/AuthContext';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -29,7 +29,7 @@ export default function ListingDetail() {
   // Fetch category details
   const { data: category } = useQuery(
     ['category', listing?.categoryId],
-    () => categoryService.getCategoryById(listing!.categoryId),
+    () => enhancedCategoryService.getCategoryById(listing!.categoryId),
     {
       enabled: !!listing?.categoryId,
     }

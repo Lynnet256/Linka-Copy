@@ -10,8 +10,8 @@ import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { Loading } from '../components/ui/Loading';
 import { listingService, ListingCreateRequest } from '../services/listingService';
-import { categoryService, Category } from '../services/categoryService';
-import { Upload, X, AlertCircle } from 'lucide-react';
+import { enhancedCategoryService, Category } from '../services/enhancedCategoryService';
+import { X, AlertCircle } from 'lucide-react';
 
 // Validation schema
 const postAdSchema = z.object({
@@ -66,7 +66,8 @@ function PostAdContent() {
   useEffect(() => {
     const loadCategories = async () => {
       try {
-        const activeCategories = await categoryService.getActiveCategories();
+        const activeCategoriesResult = await enhancedCategoryService.getActiveCategories();
+        const activeCategories = activeCategoriesResult.categories;
         setCategories(activeCategories);
       } catch (error) {
         console.error('Failed to load categories:', error);
@@ -408,12 +409,9 @@ function PostAdContent() {
             </div>
 
             {allowOffers && (
-              <Input
-                label="Minimum Offer Amount (UGX)"
-                type="number"
-                placeholder="0"
-                {...register('minimumOffer', { valueAsNumber: true })}
-              />
+              <div className="text-sm text-gray-600">
+                <p>Buyers will be able to make offers on your listing.</p>
+              </div>
             )}
           </CardContent>
         </Card>

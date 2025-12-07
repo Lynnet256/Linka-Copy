@@ -32,6 +32,52 @@ const getCSRFToken = (): string => {
   return csrfToken;
 };
 
+// Mock users for authentication fallback
+const MOCK_USERS: Record<string, { password: string; userType: 'BUYER' | 'SELLER' | 'BOTH' | 'ADMIN'; firstName: string; lastName: string }> = {
+  'admin@linka.com': { password: 'admin123', userType: 'ADMIN', firstName: 'Admin', lastName: 'User' },
+  'john@example.com': { password: 'password123', userType: 'BUYER', firstName: 'John', lastName: 'Doe' },
+  'jane@example.com': { password: 'password123', userType: 'SELLER', firstName: 'Jane', lastName: 'Smith' }
+};
+
+// Mock login handler for when backend is unavailable
+const handleMockLogin = (email: string, password: string): { success: boolean; data?: any; error?: string } => {
+  const user = MOCK_USERS[email];
+  
+  if (!user || user.password !== password) {
+    return { success: false, error: 'Invalid email or password' };
+  }
+  
+  return {
+    success: true,
+    data: {
+      tokens: {
+        accessToken: 'mock-access-token-' + Date.now(),
+        refreshToken: 'mock-refresh-token-' + Date.now(),
+        expiresIn: 3600,
+        tokenType: 'Bearer'
+      },
+      user: {
+        id: 1,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: email,
+        userType: user.userType,
+        emailVerified: true,
+        phoneNumber: '+256700000000',
+        location: 'Kampala',
+        city: 'Kampala',
+        district: 'Kampala',
+        status: 'ACTIVE',
+        phoneVerified: true,
+        lastLogin: new Date().toISOString(),
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: new Date().toISOString()
+      },
+      message: 'Login successful'
+    }
+  };
+};
+
 // Mock data for fallback when API is unavailable
 const MOCK_DATA = {
   categories: [
@@ -306,13 +352,8 @@ const MOCK_DATA = {
 // API connectivity checker
 const checkApiConnection = async (): Promise<boolean> => {
   try {
-    // Always use mock data in development to avoid CORS issues
-    if (import.meta.env.DEV) {
-      return false; // Force mock data in development
-    }
-    
-    if (USE_MOCK_API) {
-      // If using mock API, try to connect to mock server with timeout
+    // In development, try to connect to the mock API server
+    if (import.meta.env.DEV || USE_MOCK_API) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 second timeout
       
@@ -325,10 +366,11 @@ const checkApiConnection = async (): Promise<boolean> => {
         return response.ok;
       } catch (fetchError) {
         clearTimeout(timeoutId);
-        throw fetchError; // Re-throw to be caught by outer catch
+        // If mock API is not running, return false to use inline mock data
+        return false;
       }
     }
-    return true; // Assume connection for non-mock setups
+    return true; // Assume connection for production setups
   } catch (error) {
     console.debug('[API] Connection check failed, using mock data:', error instanceof Error ? error.message : 'Unknown error');
     return false;
@@ -347,10 +389,26 @@ const createMockResponse = (data: any) => ({
 // API request interceptor with fallback
 const handleApiRequest = async (config: any) => {
   const isConnected = await checkApiConnection();
+  const url = config.url || '';
+  
+  // Handle auth endpoints specially - allow mock login even when API is down
+  if (!isConnected && url.includes('/auth/login') && config.method === 'post') {
+    const { email, password } = config.data || {};
+    const result = handleMockLogin(email, password);
+    
+    if (result.success) {
+      throw { isMockError: true, data: result.data };
+    } else {
+      throw { 
+        isMockError: true, 
+        isAuthError: true,
+        response: { status: 401, data: { message: result.error } }
+      };
+    }
+  }
   
   if (!isConnected && USE_MOCK_API) {
     // Return mock data based on endpoint
-    const url = config.url || '';
     
     if (url.includes('/categories/popular')) {
       const limit = parseInt(config.params?.limit) || 8;
@@ -559,6 +617,15 @@ apiClient.interceptors.response.use(
   async (error: AxiosError): Promise<any> => {
     // Handle mock API fallback errors
     if ((error as any).isMockError) {
+      // Handle mock auth errors
+      if ((error as any).isAuthError) {
+        console.log('[API] Mock auth error');
+        return Promise.reject({
+          response: (error as any).response,
+          message: (error as any).response?.data?.message || 'Authentication failed'
+        });
+      }
+      
       console.log('[API] Using mock data fallback');
       return { data: (error as any).data };
     }

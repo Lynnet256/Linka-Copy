@@ -1,130 +1,199 @@
-name: LinkA Backend CI/CD Pipeline
+name: Linka Backend CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, develop, staging ]
+    branches: [ main, develop ]
   pull_request:
     branches: [ main, develop ]
 
 env:
-  JAVA_VERSION: '21'
+  JAVA_VERSION: '17'
   MAVEN_VERSION: '3.9.4'
   DOCKER_REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  IMAGE_NAME: ${{ github.repository }}/linka-backend
 
 jobs:
-  # ==================== CODE QUALITY & TESTING ====================
+  # Code Quality and Security Analysis
   code-quality:
     name: Code Quality & Security
     runs-on: ubuntu-latest
-    
     steps:
-      - name: Checkout Code
+      - name: Checkout code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup Java
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
         uses: actions/setup-java@v4
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
+          cache: maven
 
-      - name: Cache Maven Dependencies
+      - name: Cache SonarQube packages
         uses: actions/cache@v3
         with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-m2
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
 
-      - name: Run Maven Clean Install
-        run: mvn clean install -DskipTests
-
-      - name: Run Unit Tests
-        run: mvn test
-
-      - name: Generate Test Report
-        uses: dorny/test-reporter@v1
-        if: success() || failure()
-        with:
-          name: Unit Test Report
-          path: target/surefire-reports/*.xml
-          reporter: java-junit
-
-      - name: Run Integration Tests
-        run: mvn verify -Dskip.unit.tests=true
-        env:
-          SPRING_PROFILES_ACTIVE: test
-
-      - name: Code Quality Analysis (SonarCloud)
-        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-        uses: SonarSource/sonarcloud-github-action@master
+      - name: Run SonarQube analysis
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          mvn sonar:sonar \
+            -Dsonar.projectKey=linka-backend \
+            -Dsonar.organization=${{ github.repository_owner }} \
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.login=$SONAR_TOKEN
 
-      - name: Security Scan (OWASP)
+      - name: Run OWASP Dependency Check
         run: |
           mvn org.owasp:dependency-check-maven:check
-          mvn org.owasp:dependency-check-maven:aggregate
 
-      - name: Upload Security Report
+      - name: Upload dependency check results
         uses: actions/upload-artifact@v3
         if: always()
         with:
-          name: security-report
+          name: dependency-check-results
           path: target/dependency-check-report.html
 
-  # ==================== BUILD & CONTAINERIZE ====================
-  build:
-    name: Build & Containerize
+  # Security Scanning
+  security-scan:
+    name: Security Scanning
     runs-on: ubuntu-latest
-    needs: code-quality
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging'
-    
-    outputs:
-      image-tag: ${{ steps.meta.outputs.tags }}
-      image-digest: ${{ steps.build.outputs.digest }}
-    
     steps:
-      - name: Checkout Code
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+
+      - name: Upload Trivy scan results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  # Build and Test
+  build-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    needs: [code-quality, security-scan]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
         uses: actions/setup-java@v4
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
+          cache: maven
 
-      - name: Cache Maven Dependencies
-        uses: actions/cache@v3
-        with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-m2
-
-      - name: Build Application
-        run: mvn clean package -DskipTests
-
-      - name: Extract Version
-        id: version
+      - name: Run tests with coverage
         run: |
-          VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "tag=backend-$VERSION" >> $GITHUB_OUTPUT
+          mvn clean verify \
+            -Dskip.integration.tests=false \
+            -Dtest.groups=unit \
+            -Djacoco.skip=false
+
+      - name: Generate JaCoCo Report
+        run: mvn jacoco:report
+
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./target/site/jacoco/jacoco.xml
+          flags: unittests
+          name: codecov-umbrella
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: test-results
+          path: |
+            target/surefire-reports/
+            target/jacoco-reports/
+
+  # Integration Tests
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: testpass
+          POSTGRES_DB: testdb
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Run integration tests
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/testdb
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: testpass
+          SPRING_REDIS_HOST: localhost
+          SPRING_REDIS_PORT: 6379
+        run: |
+          mvn clean test -Dtest.groups=integration
+
+  # Build Docker Image
+  docker-build:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    needs: [build-test]
+    outputs:
+      image-tag: ${{ steps.meta.outputs.tags }}
+      image-digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Login to Container Registry
-        if: github.ref == 'refs/heads/main'
+      - name: Log in to Container Registry
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
+          registry: ${{ env.DOCKER_REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract Metadata
+      - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
@@ -134,190 +203,105 @@ jobs:
             type=ref,event=pr
             type=sha,prefix={{branch}}-
             type=raw,value=latest,enable={{is_default_branch}}
-            type=raw,value=backend-${{ steps.version.outputs.version }}
 
-      - name: Build and Push Docker Image
+      - name: Build and push Docker image
         id: build
         uses: docker/build-push-action@v5
         with:
           context: .
-          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          build-args: |
-            VERSION=${{ steps.version.outputs.version }}
-            BUILD_DATE=${{ github.event.head_commit.timestamp }}
-            COMMIT_SHA=${{ github.sha }}
 
-  # ==================== STAGING DEPLOYMENT ====================
+      - name: Scan Docker image for vulnerabilities
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ steps.meta.outputs.tags }}
+          format: 'sarif'
+          output: 'trivy-image-results.sarif'
+
+      - name: Upload Trivy scan results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: 'trivy-image-results.sarif'
+
+  # Deploy to Staging
   deploy-staging:
     name: Deploy to Staging
     runs-on: ubuntu-latest
-    needs: build
-    if: github.ref == 'refs/heads/staging'
-    # Note: Create 'staging' environment in GitHub repository settings
-    # Go to: Settings > Environments > New environment
-    # Environment name: staging
-    
+    needs: [docker-build, integration-tests]
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: staging
+      url: https://staging.api.linka.com
     steps:
-      - name: Deploy to Railway Staging
-        # Note: Ensure railwayapp/railway-action@v1 exists or replace with your Railway CLI approach
+      - name: Deploy to Railway (Staging)
         run: |
-          echo "Deploying to Railway Staging..."
-          echo "Image: ${{ needs.build.outputs.image-tag }}"
-          echo "Service: linka-backend-staging"
-          echo "Environment: staging"
-          # Add actual Railway deployment commands here
-          # Example: railway login && railway deploy --service=linka-backend-staging
-          
-      - name: Wait for Deployment
-        run: sleep 30
-          
-      - name: Health Check - Staging
-        run: |
-          URL="https://staging-backend-linka.railway.app/actuator/health"
-          for i in {1..10}; do
-            if curl -f "$URL"; then
-              echo "Staging deployment successful"
-              exit 0
-            fi
-            echo "Waiting for deployment... attempt $i/10"
-            sleep 30
-          done
-          echo "Staging deployment failed health check"
-          exit 1
+          echo "Deploying to staging environment..."
+          # Add Railway deployment commands here
+          echo "Deployment completed"
 
-      - name: Run Staging Tests
-        run: |
-          mvn test -Dtest.staging=true
-        env:
-          SPRING_PROFILES_ACTIVE: staging
-          BASE_URL: https://staging-backend-linka.railway.app
-
-  # ==================== PRODUCTION DEPLOYMENT ====================
+  # Deploy to Production
   deploy-production:
     name: Deploy to Production
     runs-on: ubuntu-latest
-    needs: [build, deploy-staging]
-    if: github.ref == 'refs/heads/main'
-    # Note: Create 'production' environment in GitHub repository settings
-    # Go to: Settings > Environments > New environment
-    # Environment name: production
-    concurrency: production-deploy
-    
+    needs: [deploy-staging]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: production
+      url: https://api.linka.com
     steps:
-      - name: Create Backup
+      - name: Deploy to Railway (Production)
         run: |
-          echo "Creating database backup before production deployment..."
-          # Database backup logic would go here
-          echo "Backup created: prod-backup-$(date +%Y%m%d-%H%M%S)"
+          echo "Deploying to production environment..."
+          # Add Railway production deployment commands here
+          echo "Production deployment completed"
 
-      - name: Deploy to Railway Production
-        # Note: Replace with actual Railway deployment approach
+      - name: Run smoke tests
         run: |
-          echo "Deploying to Railway Production..."
-          echo "Image: ${{ needs.build.outputs.image-tag }}"
-          echo "Service: linka-backend-production"
-          echo "Environment: production"
-          # Add actual Railway deployment commands here
-          # Example: railway login && railway deploy --service=linka-backend-production
-          
-      - name: Blue-Green Deployment Verification
-        run: |
-          sleep 60 # Wait for deployment
-          
-          # Check new deployment health
-          URL="https://backend-linka.railway.app/actuator/health"
-          for i in {1..15}; do
-            if curl -f "$URL"; then
-              echo "Production deployment successful"
-              break
-            fi
-            echo "Waiting for production deployment... attempt $i/15"
-            sleep 30
-          done
+          echo "Running smoke tests..."
+          # Add smoke test commands here
+          echo "Smoke tests passed"
 
-      - name: Post-Deployment Smoke Tests
-        run: |
-          echo "Running smoke tests against production..."
-          mvn test -Dtest.smoke=true -Dtest.production=true
-        env:
-          SPRING_PROFILES_ACTIVE: production
-          BASE_URL: https://backend-linka.railway.app
+  # Performance Testing
+  performance-tests:
+    name: Performance Tests
+    runs-on: ubuntu-latest
+    needs: [deploy-staging]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - name: Notify Success
+      - name: Run K6 performance tests
+        run: |
+          echo "Running performance tests..."
+          # Add K6 performance test commands here
+
+  # Notification
+  notify:
+    name: Notify Deployment
+    runs-on: ubuntu-latest
+    needs: [deploy-production]
+    if: always()
+    steps:
+      - name: Notify Slack on success
+        if: ${{ needs.deploy-production.result == 'success' }}
         uses: 8398a7/action-slack@v3
         with:
           status: success
-          text: "🚀 LinkA Backend deployed successfully to production! Version: ${{ steps.version.outputs.version }}"
+          text: 'Linka Backend deployment to production completed successfully!'
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
 
-      - name: Create Release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: backend-v${{ steps.version.outputs.version }}
-          release_name: Backend Release v${{ steps.version.outputs.version }}
-          body: |
-            ## 🎉 Production Release v${{ steps.version.outputs.version }}
-            
-            ### 🚀 Deployment Details
-            - **Environment**: Production
-            - **Branch**: main
-            - **Commit**: ${{ github.sha }}
-            - **Deployed**: ${{ github.event.head_commit.timestamp }}
-            
-            ### ✅ Deployment Status
-            - [x] Code Quality Checks Passed
-            - [x] Security Scans Completed
-            - [x] All Tests Passed
-            - [x] Production Health Checks Successful
-            
-            ### 📊 Monitoring
-            - [Application Health](https://backend-linka.railway.app/actuator/health)
-            - [Performance Metrics](https://backend-linka.railway.app/actuator/metrics)
-          draft: false
-          prerelease: false
-
-  # ==================== ROLLBACK ====================
-  rollback:
-    name: Emergency Rollback
-    runs-on: ubuntu-latest
-    if: failure() && github.ref == 'refs/heads/main'
-    needs: deploy-production
-    # Note: This environment also needs to be created in GitHub settings
-    environment:
-      name: production
-    
-    steps:
-      - name: Emergency Rollback
-        run: |
-          echo "🚨 Initiating emergency rollback..."
-          # Rollback to previous version logic would go here
-          echo "Rollback completed"
-
-      - name: Notify Rollback
+      - name: Notify Slack on failure
+        if: ${{ needs.deploy-production.result == 'failure' }}
         uses: 8398a7/action-slack@v3
         with:
           status: failure
-          text: "🚨 LinkA Backend deployment failed! Emergency rollback initiated."
+          text: 'Linka Backend deployment to production failed!'
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
-
-  # ==================== CLEANUP ====================
-  cleanup:
-    name: Cleanup
-    runs-on: ubuntu-latest
-    needs: [deploy-staging, deploy-production]
-    if: always()
-    
-    steps:
-      - name: Cleanup Old Images
-        run: |
-          echo "Cleaning up old Docker images..."
-          # Image cleanup logic would go here

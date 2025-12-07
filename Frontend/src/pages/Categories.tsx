@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from 'react-query';
-import { enhancedCategoryService } from '../services/enhancedCategoryService';
-import { Category } from '../services/categoryService';
+import { enhancedCategoryService, Category } from '../services/enhancedCategoryService';
 
 import { Card, CardContent } from '../components/ui/Card';
 import { CategoryLoading } from '../components/ui/EnhancedLoading';
